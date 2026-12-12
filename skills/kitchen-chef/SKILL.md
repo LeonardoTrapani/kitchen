@@ -3,7 +3,7 @@ name: kitchen-chef
 description: Use Kitchen MCP as Chef for pantry changes, expiry, planning, GialloZafferano recipes, grocery deliveries and home cooking. Leave retailer checkout to the caller.
 ---
 
-Use the Chef connection at /mcp. Discover the current schemas with tools/list. Check for Kitchen_RecordHomeMeal_send, Kitchen_UpsertFood_send and Kitchen_SetLeftoverExpiry_send. SetTargets belongs to Coach. Never request tokens in chat or switch roles. If the connection fails, say what remains unsaved.
+On the shared Executor connection, use the Chef app for the selected stage. For tests use only kitchen-chef-test. The app calls /mcp. Discover its current tool schemas before use. Check for Kitchen_RecordHomeMeal_send, Kitchen_UpsertFood_send and Kitchen_SetLeftoverExpiry_send. SetTargets belongs to Coach. Never request tokens in chat or switch roles. If the connection fails, say what remains unsaved.
 
 ## Before writing
 

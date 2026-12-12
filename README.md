@@ -29,12 +29,12 @@ The separate route registries share the same aggregate. A home meal consumes sto
 
 ## Hand off to agents
 
-Install only the appropriate skill folder in each agent's skill directory. Configure its MCP client separately with the corresponding endpoint and bearer token. A skill contains operating instructions and no credentials. It does not register a server.
+All bots share the existing `executor` MCP connection with Full access. Link each app's own route token once on the shared Executor user. The [test setup](docs/test-stage.md) uses `kitchen-chef-test` and `kitchen-coach-test`. Every bot can see both linked apps. Each bot's profile directs it to the correct skill and app. Kitchen checks the route token and restricts that route's tools, without identifying which bot called it. Keep tokens out of bot profiles.
 
-| Agent | Skill                                          | Connection | First check                                        |
-| ----- | ---------------------------------------------- | ---------- | -------------------------------------------------- |
-| Chef  | [kitchen-chef](skills/kitchen-chef/SKILL.md)   | /mcp       | Inventory is visible and SetTargets is absent      |
-| Coach | [kitchen-coach](skills/kitchen-coach/SKILL.md) | /coach     | SetTargets is visible and RecordHomeMeal is absent |
+| Agent | Skill                                          | Route  | First check                                        |
+| ----- | ---------------------------------------------- | ------ | -------------------------------------------------- |
+| Chef  | [kitchen-chef](skills/kitchen-chef/SKILL.md)   | /mcp   | Inventory is visible and SetTargets is absent      |
+| Coach | [kitchen-coach](skills/kitchen-coach/SKILL.md) | /coach | SetTargets is visible and RecordHomeMeal is absent |
 
 Try a read-only handoff first. Ask both agents for GetRecipes with id `cacio`. Expect one serving of 180 g dry pasta and 50 g cheese. The reference estimate is 869.3 kcal. The agents must agree on the same recipe revision before testing a write.
 

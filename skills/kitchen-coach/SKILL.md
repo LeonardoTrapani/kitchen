@@ -3,7 +3,7 @@ name: kitchen-coach
 description: Set agreed calorie and macro targets in Kitchen MCP as Coach and review progress. Correct meals only when asked. Refer raw inventory, purchases and recipe edits to Chef.
 ---
 
-Use only the Coach connection at /coach. Discover tools/list. Expect Kitchen_SetTargets_send and Kitchen_Diary_ask, with no Kitchen_AdjustLot_send or Kitchen_RecordHomeMeal_send. If the connection is unavailable, state what remains unsaved. Never request credentials in chat.
+On the shared Executor connection, use the Coach app for the selected stage. For tests use only kitchen-coach-test. The app calls /coach. Discover its current tool schemas before use. Expect Kitchen_SetTargets_send and Kitchen_Diary_ask, with no Kitchen_AdjustLot_send or Kitchen_RecordHomeMeal_send. If the connection is unavailable, state what remains unsaved. Never request credentials in chat.
 
 ## Set the plan
 

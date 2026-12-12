@@ -7,16 +7,25 @@ The Alchemy stack is `Kitchen`, stage `test`, using the personal Cloudflare prof
 | Chef  | `kitchen-chef-test`  | `https://kitchen-kitchenworker-test-4amdwqajenhlmc47.ciao-d0a.workers.dev/mcp`   | `CHEF_TOKEN`  |
 | Coach | `kitchen-coach-test` | `https://kitchen-kitchenworker-test-4amdwqajenhlmc47.ciao-d0a.workers.dev/coach` | `COACH_TOKEN` |
 
-## Link the test bots
+## Use the shared Executor connection
 
-Use the test profile of each bot. Keep the existing live profiles, permissions and apps unchanged. Each test app packages its own skill and a snapshot of the corresponding generated MCP catalog. The app supplies the sessionless MCP headers and restricts credentials to its test hostname and bearer header.
+All bots use the existing `executor` connection for `trapani-s-organization` with **Full access**. The configured MCP URL is `https://executor.sh/trapani-s-organization/mcp`. Keep that connection in place. There is no per-bot connection, OAuth grant, tool selection or token to distribute. The Cloudflare URLs above are upstream routes used by the adapters.
 
-1. In [Executor](https://app.executor.sh/), select Trapani's organization. Open **Apps → Kitchen Chef Test → Accounts → Your accounts → Connect new account**. Enter only the value of the matching field from the private VPS file `~/.config/kitchen/test.env` into the secure token field. Choose **Connect account** and name it `kitchen-chef-test`. Repeat with **Kitchen Coach Test** and `kitchen-coach-test`. Use a new account for each. Never paste secrets into chat or put them in a URL.
-2. Open **Connections → New connection**. Name it `kitchen-chef-test`. In **Search apps**, enable only **Kitchen Chef Test**. In **Runs as**, if shown, select only that test account. Choose **Tools → All tools** for that one app. Leave events off. Click **Create connection**. Repeat for Coach with only **Kitchen Coach Test**. Never select Full access or grant the management app. These are two separate authorizations, even on one user login.
-3. On each card choose **Connect** or **More actions → Copy MCP URL**. Put the resulting Executor URL in the matching bot's test MCP configuration. Use OAuth, select the matching organization and saved scope under **Access**, review approvals and approve. A bot with a second full-access grant can still reach other apps. Keep broad grants out of test profiles. The Cloudflare URLs above are the adapters' upstream endpoints.
-4. Under **Connected agents**, verify the scope name on each authorization. From each bot, discover its own skill and tools. Chef should see 18 tools including RecordHomeMeal and no SetTargets. Coach should see 10 tools including SetTargets and no RecordHomeMeal, UpsertFood or SetLeftoverExpiry. Check GetFoods for `speck` on both and compare revisions before writing.
+The apps stay private to the shared Executor user. Once linked, both apps are visible to every bot on that login. Each bot's profile chooses which app it should use. Either bot could invoke the other app, so the profile rule alone does not enforce bot identity. Kitchen enforces the tool list for each route with a separate token. Both adapters pin credentials to the test host and the bearer header.
 
-Executor documents [account linking](https://executor.sh/docs/connect-an-account) and [scoped OAuth connections](https://executor.sh/docs/mcp/scoped-connections). The management MCP can list scopes. Creation and authorization require the dashboard. No scoped URL exists until a connection is created.
+### Link once per app
+
+1. In [Executor](https://app.executor.sh/), use the shared login and select Trapani's organization. Open **Apps → Kitchen Chef Test → Accounts → Your accounts → Connect new account**. An active secure account link opens the form directly.
+2. Enter only the value of `CHEF_TOKEN` from the private VPS file `~/.config/kitchen/test.env`. Click **Connect account**. Naming the saved account is optional.
+3. Repeat for **Kitchen Coach Test** with `COACH_TOKEN` from the same test file. Keep the two credentials distinct. Never enter them in chat, client URLs, logs or source code.
+
+Executor's [account forms](https://executor.sh/docs/connect-an-account) link each account to its app. The existing [Full access connection](https://executor.sh/docs/mcp/scoped-connections) includes the apps automatically. Leave the Connections page unchanged. The two test apps have separate skills and catalogs. Keep both live apps and all production credentials untouched during testing.
+
+### Verify through Executor
+
+- Start a fresh Executor discovery request on the shared connection. Search the `kitchen-chef-test` and `kitchen-coach-test` namespaces. Both should be visible in the same session. A 409 `AccountRequired` means the matching account still needs linking on this user.
+- Chef should expose 18 tools including `Kitchen_RecordHomeMeal_send` and no `Kitchen_SetTargets_send`. Coach should expose 10 tools including `Kitchen_SetTargets_send` and no `Kitchen_RecordHomeMeal_send`, `Kitchen_UpsertFood_send` or `Kitchen_SetLeftoverExpiry_send`. Verify exclusions by inspecting the tool lists.
+- Call `Kitchen_GetFoods_ask` with `{"input":{"food":"speck"}}` on both apps. Compare revisions and results. A direct Worker call checks the route and token only. It cannot confirm that an Executor account is linked.
 
 ## Test deployment and reference seed
 
@@ -45,4 +54,4 @@ The first and last commands preview missing gram entries. The write command is p
 - Get Leonardo's approval for publishing the branch, merging through review and deploying the reviewed code to production. Review the separate production plan and verify the existing namespace will be retained. Do not copy the test log.
 - Refresh the live Executor adapters and skills from the new live role catalogs. Verify that only Chef can cook and that Coach can still read and set targets. Old catalogs must be replaced because the health check compares the exact tool list. Keep the test apps separate.
 - Obtain approval for the reference data, especially proxy matches. Preview the missing gram rows using production GetFoods. After approval, submit only missing rows from the reviewed seed via production Chef UpsertFood with the current revision and distinct stable command ids. Verify each row. The test script cannot write to production.
-- Authorize the real bots separately and verify scope isolation before any live logging. Importing inventory, diary or recipes is a separate decision. Leave the six non-GialloZafferano recipes untouched.
+- After explicit production approval, link the two live apps to the same shared Executor login. Verify their route catalogs and profile instructions before live logging. Importing inventory, diary or recipes is a separate decision. Leave the six non-GialloZafferano recipes untouched.
