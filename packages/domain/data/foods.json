@@ -1,0 +1,453 @@
+[
+  {
+    "food": "aglio",
+    "unit": "pc",
+    "nutrition": {
+      "kcal": 4.47,
+      "protein": 0.1908,
+      "carbs": 0.9918,
+      "fat": 0.015,
+      "source": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+    }
+  },
+  {
+    "food": "arista",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 166.0,
+      "protein": 21.34,
+      "carbs": 0.0,
+      "fat": 8.33,
+      "source": "https://fdc.nal.usda.gov/food-details/168314/nutrients"
+    }
+  },
+  {
+    "food": "avena",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 379.0,
+      "protein": 13.15,
+      "carbs": 67.7,
+      "fat": 6.52,
+      "source": "https://fdc.nal.usda.gov/food-details/173904/nutrients"
+    }
+  },
+  {
+    "food": "brodo",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 5.0,
+      "protein": 0.24,
+      "carbs": 0.93,
+      "fat": 0.07,
+      "source": "https://fdc.nal.usda.gov/food-details/171583/nutrients"
+    }
+  },
+  {
+    "food": "burro",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 717.0,
+      "protein": 0.85,
+      "carbs": 0.06,
+      "fat": 81.11,
+      "source": "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+    }
+  },
+  {
+    "food": "carota",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 41.0,
+      "protein": 0.93,
+      "carbs": 9.58,
+      "fat": 0.24,
+      "source": "https://fdc.nal.usda.gov/food-details/170393/nutrients"
+    }
+  },
+  {
+    "food": "cipolla",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein": 1.1,
+      "carbs": 9.34,
+      "fat": 0.1,
+      "source": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+    }
+  },
+  {
+    "food": "concentrato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 82.0,
+      "protein": 4.32,
+      "carbs": 18.91,
+      "fat": 0.47,
+      "source": "https://fdc.nal.usda.gov/food-details/170459/nutrients"
+    }
+  },
+  {
+    "food": "curry",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 325.0,
+      "protein": 14.29,
+      "carbs": 55.83,
+      "fat": 14.01,
+      "source": "https://fdc.nal.usda.gov/food-details/170924/nutrients"
+    }
+  },
+  {
+    "food": "gamberi",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 71.0,
+      "protein": 13.61,
+      "carbs": 0.91,
+      "fat": 1.01,
+      "source": "https://fdc.nal.usda.gov/food-details/174210/nutrients"
+    }
+  },
+  {
+    "food": "gnocchi",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 157.0,
+      "protein": 3.2,
+      "carbs": 34.0,
+      "fat": 0.5,
+      "source": "https://shop.giovannirana.it/prodotto/gnocchi-con-patate-confezione-da-1-kg"
+    }
+  },
+  {
+    "food": "guanciale",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 574.0,
+      "protein": 11.0,
+      "carbs": 0.6,
+      "fat": 59.0,
+      "source": "https://www.carnegenuina.it/products/guanciale-stagionato"
+    }
+  },
+  {
+    "food": "linguine",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    }
+  },
+  {
+    "food": "macinato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 215.0,
+      "protein": 18.59,
+      "carbs": 0.0,
+      "fat": 15.0,
+      "source": "https://fdc.nal.usda.gov/food-details/171796/nutrients"
+    }
+  },
+  {
+    "food": "mozzarella",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 299.0,
+      "protein": 22.17,
+      "carbs": 2.4,
+      "fat": 22.14,
+      "source": "https://fdc.nal.usda.gov/food-details/170845/nutrients"
+    }
+  },
+  {
+    "food": "olio",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 884.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fat": 100.0,
+      "source": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+    }
+  },
+  {
+    "food": "pancetta",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 393.0,
+      "protein": 13.66,
+      "carbs": 0.0,
+      "fat": 37.13,
+      "source": "https://fdc.nal.usda.gov/food-details/168277/nutrients"
+    }
+  },
+  {
+    "food": "pane",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 266.0,
+      "protein": 8.85,
+      "carbs": 49.42,
+      "fat": 3.33,
+      "source": "https://fdc.nal.usda.gov/food-details/174924/nutrients"
+    }
+  },
+  {
+    "food": "pangrattato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 395.0,
+      "protein": 13.35,
+      "carbs": 71.98,
+      "fat": 5.3,
+      "source": "https://fdc.nal.usda.gov/food-details/174928/nutrients"
+    }
+  },
+  {
+    "food": "panna",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 340.0,
+      "protein": 2.84,
+      "carbs": 2.84,
+      "fat": 36.08,
+      "source": "https://fdc.nal.usda.gov/food-details/170859/nutrients"
+    }
+  },
+  {
+    "food": "paprika",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 282.0,
+      "protein": 14.14,
+      "carbs": 53.99,
+      "fat": 12.89,
+      "source": "https://fdc.nal.usda.gov/food-details/171329/nutrients"
+    }
+  },
+  {
+    "food": "parmigiano",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 392.0,
+      "protein": 35.75,
+      "carbs": 3.22,
+      "fat": 25.0,
+      "source": "https://fdc.nal.usda.gov/food-details/170848/nutrients"
+    }
+  },
+  {
+    "food": "passata",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 38.0,
+      "protein": 1.65,
+      "carbs": 8.98,
+      "fat": 0.21,
+      "source": "https://fdc.nal.usda.gov/food-details/170460/nutrients"
+    }
+  },
+  {
+    "food": "patate",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 77.0,
+      "protein": 2.05,
+      "carbs": 17.49,
+      "fat": 0.09,
+      "source": "https://fdc.nal.usda.gov/food-details/170026/nutrients"
+    }
+  },
+  {
+    "food": "pecorino",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 387.0,
+      "protein": 31.8,
+      "carbs": 3.63,
+      "fat": 26.94,
+      "source": "https://fdc.nal.usda.gov/food-details/171249/nutrients"
+    }
+  },
+  {
+    "food": "pelati",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 16.0,
+      "protein": 0.79,
+      "carbs": 3.47,
+      "fat": 0.25,
+      "source": "https://fdc.nal.usda.gov/food-details/170051/nutrients"
+    }
+  },
+  {
+    "food": "penne",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    }
+  },
+  {
+    "food": "peperoncino",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein": 1.87,
+      "carbs": 8.81,
+      "fat": 0.44,
+      "source": "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+    }
+  },
+  {
+    "food": "pesto",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 418.0,
+      "protein": 9.83,
+      "carbs": 10.09,
+      "fat": 37.6,
+      "source": "https://fdc.nal.usda.gov/food-details/171579/nutrients"
+    }
+  },
+  {
+    "food": "pollo",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 120.0,
+      "protein": 22.5,
+      "carbs": 0.0,
+      "fat": 2.62,
+      "source": "https://fdc.nal.usda.gov/food-details/171077/nutrients"
+    }
+  },
+  {
+    "food": "pomodorini",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 18.0,
+      "protein": 0.88,
+      "carbs": 3.89,
+      "fat": 0.2,
+      "source": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+    }
+  },
+  {
+    "food": "rigatoni",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    }
+  },
+  {
+    "food": "riso",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 365.0,
+      "protein": 7.13,
+      "carbs": 79.95,
+      "fat": 0.66,
+      "source": "https://fdc.nal.usda.gov/food-details/169756/nutrients"
+    }
+  },
+  {
+    "food": "riso-carnaroli",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 358.0,
+      "protein": 6.5,
+      "carbs": 79.15,
+      "fat": 0.52,
+      "source": "https://fdc.nal.usda.gov/food-details/168931/nutrients"
+    }
+  },
+  {
+    "food": "salsiccia",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 290.0,
+      "protein": 13.9,
+      "carbs": 2.97,
+      "fat": 24.26,
+      "source": "https://fdc.nal.usda.gov/food-details/171631/nutrients"
+    }
+  },
+  {
+    "food": "scamorza",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 351.0,
+      "protein": 25.58,
+      "carbs": 2.14,
+      "fat": 26.62,
+      "source": "https://fdc.nal.usda.gov/food-details/170850/nutrients"
+    }
+  },
+  {
+    "food": "spaghetti",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    }
+  },
+  {
+    "food": "tonno",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 198.0,
+      "protein": 29.13,
+      "carbs": 0.0,
+      "fat": 8.21,
+      "source": "https://fdc.nal.usda.gov/food-details/173708/nutrients"
+    }
+  },
+  {
+    "food": "uova",
+    "unit": "pc",
+    "nutrition": {
+      "kcal": 71.5,
+      "protein": 6.28,
+      "carbs": 0.36,
+      "fat": 4.755,
+      "source": "https://fdc.nal.usda.gov/food-details/171287/nutrients"
+    }
+  },
+  {
+    "food": "vino-bianco",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 82.0,
+      "protein": 0.07,
+      "carbs": 2.6,
+      "fat": 0.0,
+      "source": "https://fdc.nal.usda.gov/food-details/174837/nutrients"
+    }
+  },
+  {
+    "food": "zucca",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein": 1.0,
+      "carbs": 11.69,
+      "fat": 0.1,
+      "source": "https://fdc.nal.usda.gov/food-details/169295/nutrients"
+    }
+  }
+]

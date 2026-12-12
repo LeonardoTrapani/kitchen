@@ -25,6 +25,28 @@ Connect to the printed origin with Streamable HTTP, sessionless MCP `2026-07-28`
 
 The separate route registries share the same aggregate. A home meal consumes stock and records the first portion atomically. Queries read the current aggregate directly. A personal workload bounds the cost of reading the retained history. Reassess storage before supporting multiple households.
 
+## Hand off to agents
+
+Install only the appropriate skill folder in each agent's skill directory. Configure its MCP client separately with the corresponding endpoint and bearer token. A skill contains operating instructions and no credentials. It does not register a server.
+
+| Agent | Skill                                          | Connection | First check                                  |
+| ----- | ---------------------------------------------- | ---------- | -------------------------------------------- |
+| Chef  | [kitchen-chef](skills/kitchen-chef/SKILL.md)   | /mcp       | Inventory and ImportRecipes are visible      |
+| Coach | [kitchen-coach](skills/kitchen-coach/SKILL.md) | /coach     | Diary is visible and ImportRecipes is absent |
+
+Try a read-only handoff first. Ask both agents for GetRecipes with id `cacio`. Expect one serving of 180 g dry pasta and 50 g cheese. The reference estimate is 861.3 kcal. The agents must agree on the same recipe revision before testing a write.
+
+## Recipe data and nutrition
+
+The [v1 recipes](packages/domain/data/recipes.v1.json) are the frozen initial state. Never change that file for an existing kitchen. Chef can load [ten more](packages/domain/data/recipes.extra.json) with Kitchen_ImportRecipes_send, passing input.expectedRevision from GetRecipes and a unique commandId. It emits one RecipeSaved event per new id. Repeating it preserves personal edits. Add future recipes with new ids to the optional collection or use SaveRecipe for a deliberate replacement. Keep quantities personal, with a working GialloZafferano reference. These are adaptations, so steps, portion sizes and macros may differ from the source.
+
+The [food table](packages/domain/data/foods.json) contains sourced estimates, each per 100 g or per piece. Most are from [USDA FoodData Central SR Legacy](https://fdc.nal.usda.gov/download-datasets/). Each record links to the specific entry. Guanciale and gnocchi use linked product labels. For gnocchi, 0.5 g fat is an upper bound. An egg represents 50 g edible whole egg, a garlic clove 3 g. Pasta and rice are dry, chicken is boneless skinless breast, shrimp are peeled, tuna is drained and beef is 85% lean. Provolone approximates scamorza, Romano approximates pecorino, bacon approximates pancetta, short-grain rice approximates Carnaroli and butternut squash approximates zucca. Check the actual package when substitutions matter.
+
+- GetRecipes estimates the listed raw serving independently of inventory. Pass id for individual contributions with source URLs. Do not copy the source page's standard serving calories onto a personal recipe.
+- GetCookingOptions combines the earliest usable package labels with references for unlabelled quantities and shortages. A shopping shortage remains a shortage. RecordHomeMeal still requires the actual stock and freezes the result on the dish. Changing a recipe or a reference later leaves that diary history intact.
+- A whole-dish override takes priority. Use one for yolks only, discarded coating or fat left in the pan. An unmatched ingredient or unit goes in missingLabels. A partial estimate covers known quantities only. A complete estimate still has uncertainty.
+- The tests compare the reference kcal against 4 kcal/g for protein and carbohydrate and 9 kcal/g for fat within 5% for this catalog. This detects transcription and unit errors. It cannot validate the composition of a particular meal.
+
 ## Agent contract
 
 Call `tools/list` for schemas. Names are `Kitchen_<command>_send` and `Kitchen_<query>_ask`. Use `{"input":{...}}` and add a top-level `commandId` for every write. Persist a stable id for each message and operation. Resend the exact same arguments on timeout. A successful response contains the original receipt. Use a new command id for a correction. Read the returned revision and pass `input.expectedRevision` when acting on a previous read. On conflict, refresh and reconcile.
@@ -56,4 +78,4 @@ curl --silent --show-error --fail-with-body "$ORIGIN/mcp" \
 
 Run `pnpm ready` for formatting, lint, type checks, tests and Knip. The HTTP tests run the generated MCP routes on Alchemy's in-memory platform, with fresh state per test. For a persistence check use a disposable Alchemy stage, submit a receipt, restart the same stage and resend it with the same command id. Expect one receipt and unchanged quantities.
 
-The development-only Jev and whole-diff checks use a paid external model when a repository key is configured. Without it CI reports a warning and runs the offline suite. Keep real pantry data, credentials and diary entries out of source and test fixtures.
+CI requires the TYPESAFE_API_KEY repository secret for Jev and pull request whole-diff checks. Missing credentials and provider failures fail CI. Local checks without credentials omit the paid analysis. Keep real pantry data, credentials and diary entries out of source and test fixtures.

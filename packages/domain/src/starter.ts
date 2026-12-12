@@ -1,153 +1,26 @@
-import type { Recipe } from "@kitchen/contracts";
+import * as S from "effect/Schema";
+import * as K from "@kitchen/contracts";
+import original from "../data/recipes.v1.json" with { type: "json" };
+import additional from "../data/recipes.extra.json" with { type: "json" };
+import foods from "../data/foods.json" with { type: "json" };
 
-// Immutable v1 initial state for replay. Apply later changes with SaveRecipe.
-// Personal adaptations. Pantry seasonings omitted. Neutral starting rank 7.
-export const starter: Recipe[] = [
-  {
-    id: "carbonara",
-    title: "Spaghetti alla carbonara",
-    source: "https://ricette.giallozafferano.it/Spaghetti-alla-Carbonara.html",
-    minutes: 25,
-    rating: 9,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "spaghetti", qty: 180, unit: "g" },
-      { food: "guanciale", qty: 50, unit: "g" },
-      { food: "uova", qty: 2, unit: "pc" },
-      { food: "pecorino", qty: 25, unit: "g" },
-    ],
-  },
-  {
-    id: "cacio",
-    title: "Cacio e pepe",
-    source: "https://ricette.giallozafferano.it/Spaghetti-Cacio-e-Pepe.html",
-    minutes: 22,
-    rating: 7,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "spaghetti", qty: 180, unit: "g" },
-      { food: "pecorino", qty: 50, unit: "g" },
-    ],
-  },
-  {
-    id: "tonno",
-    title: "Pasta al tonno e pomodoro",
-    source: "https://ricette.giallozafferano.it/Pasta-con-tonno-e-pomodorini.html",
-    minutes: 20,
-    rating: 7,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "spaghetti", qty: 180, unit: "g" },
-      { food: "tonno", qty: 80, unit: "g" },
-      { food: "passata", qty: 150, unit: "g" },
-      { food: "aglio", qty: 1, unit: "pc" },
-      { food: "olio", qty: 10, unit: "g" },
-    ],
-  },
-  {
-    id: "amatriciana",
-    title: "Amatriciana",
-    source: "https://ricette.giallozafferano.it/Spaghetti-all-Amatriciana.html",
-    minutes: 30,
-    rating: 7,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "spaghetti", qty: 180, unit: "g" },
-      { food: "guanciale", qty: 60, unit: "g" },
-      { food: "passata", qty: 200, unit: "g" },
-      { food: "pecorino", qty: 25, unit: "g" },
-    ],
-  },
-  {
-    id: "gricia",
-    title: "Pasta alla gricia",
-    source: "https://ricette.giallozafferano.it/Pasta-alla-gricia.html",
-    minutes: 30,
-    rating: 7,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "rigatoni", qty: 180, unit: "g" },
-      { food: "guanciale", qty: 80, unit: "g" },
-      { food: "pecorino", qty: 25, unit: "g" },
-    ],
-  },
-  {
-    id: "frittata",
-    title: "Frittata di patate e cipolle",
-    source: "https://ricette.giallozafferano.it/Frittata-di-patate.html",
-    minutes: 40,
-    rating: 7,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "uova", qty: 2, unit: "pc" },
-      { food: "patate", qty: 150, unit: "g" },
-      { food: "cipolla", qty: 30, unit: "g" },
-      { food: "olio", qty: 10, unit: "g" },
-    ],
-  },
-  {
-    id: "scamorza",
-    title: "Fettine di pollo al forno con scamorza",
-    source: "https://ricette.giallozafferano.it/Petto-di-pollo-al-forno-con-scamorza.html",
-    minutes: 60,
-    rating: 9,
-    equipment: ["oven"],
-    ingredients: [
-      { food: "pollo", qty: 250, unit: "g" },
-      { food: "scamorza", qty: 40, unit: "g" },
-      { food: "pomodorini", qty: 120, unit: "g" },
-      { food: "pangrattato", qty: 10, unit: "g" },
-      { food: "olio", qty: 10, unit: "g" },
-    ],
-  },
-  {
-    id: "croccante",
-    title: "Pollo croccante al forno",
-    source: "https://ricette.giallozafferano.it/Pollo-croccante-al-forno.html",
-    minutes: 40,
-    rating: 7,
-    equipment: ["oven"],
-    ingredients: [
-      { food: "pollo", qty: 200, unit: "g" },
-      { food: "avena", qty: 15, unit: "g" },
-      { food: "pangrattato", qty: 15, unit: "g" },
-      { food: "uova", qty: 1, unit: "pc" },
-      { food: "olio", qty: 5, unit: "g" },
-    ],
-  },
-  {
-    id: "gnocchi",
-    title: "Gnocchi alla sorrentina",
-    source: "https://ricette.giallozafferano.it/Gnocchi-alla-sorrentina.html",
-    minutes: 35,
-    rating: 7,
-    equipment: ["oven", "pan"],
-    ingredients: [
-      { food: "gnocchi", qty: 250, unit: "g" },
-      { food: "passata", qty: 200, unit: "g" },
-      { food: "mozzarella", qty: 80, unit: "g" },
-      { food: "parmigiano", qty: 20, unit: "g" },
-      { food: "aglio", qty: 1, unit: "pc" },
-      { food: "olio", qty: 10, unit: "g" },
-    ],
-  },
-  {
-    id: "ragu",
-    title: "Pasta al ragù veloce",
-    source: "https://ricette.giallozafferano.it/Ragu-alla-bolognese.html",
-    minutes: 50,
-    rating: 8,
-    equipment: ["pan"],
-    ingredients: [
-      { food: "rigatoni", qty: 180, unit: "g" },
-      { food: "macinato", qty: 120, unit: "g" },
-      { food: "pancetta", qty: 30, unit: "g" },
-      { food: "passata", qty: 150, unit: "g" },
-      { food: "concentrato", qty: 5, unit: "g" },
-      { food: "cipolla", qty: 25, unit: "g" },
-      { food: "carota", qty: 30, unit: "g" },
-      { food: "olio", qty: 10, unit: "g" },
-      { food: "parmigiano", qty: 10, unit: "g" },
-    ],
-  },
-];
+const recipes = S.Array(K.Recipe);
+
+S.asserts(recipes, original);
+
+S.asserts(recipes, additional);
+
+// Immutable v1 initial state for replay. Future additions go through ImportRecipes.
+export const starter: ReadonlyArray<K.Recipe> = original;
+
+export const additions: ReadonlyArray<K.Recipe> = additional;
+
+const reference = S.Struct({
+  food: K.Id,
+  unit: K.Quantity.fields.unit,
+  nutrition: K.Nutrition,
+});
+
+S.asserts(S.Array(reference), foods);
+
+export const references: ReadonlyArray<typeof reference.Type> = foods;

@@ -1,3 +1,4 @@
+import * as Arr from "effect/Array";
 import { it } from "@effect/vitest";
 import type * as S from "effect/Schema";
 import { expect } from "vite-plus/test";
@@ -228,6 +229,87 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
         }),
       );
     }),
+  );
+  it.effect(
+    "imports additions without replacing personal recipes or exposing imports to Coach",
+    () =>
+      Effect.gen(function* () {
+        const batch = {
+          name: "Kitchen_ImportRecipes_send",
+          input: { expectedRevision: 1 },
+          commandId: "import",
+        };
+
+        const denied = yield* call({ ...batch, as: "coach" });
+        expect(denied.body).toMatchObject({ error: { code: -32602 } });
+
+        const recipe = {
+          id: "curry",
+          title: "My curry",
+          minutes: 25,
+          rating: 10,
+          source: "https://ricette.giallozafferano.it/Straccetti-di-pollo-al-curry.html",
+          ingredients: [item],
+        };
+
+        yield* call({ name: "Kitchen_SaveRecipe_send", input: { recipe } });
+        const first = yield* call(batch);
+        expect(first).toMatchObject(success({ reply: { revision: 10 } }));
+        const retry = yield* call(batch);
+        expect(retry).toEqual(first);
+
+        const again = yield* call({ ...batch, commandId: "next", input: { expectedRevision: 10 } });
+        expect(again).toMatchObject(success({ reply: { revision: 10 } }));
+
+        const mine = yield* call({ name: "Kitchen_GetRecipes_ask", input: { id: "curry" } });
+        expect(mine).toMatchObject(success({ recipes: [{ title: "My curry", rating: 10 }] }));
+      }),
+  );
+  it.effect(
+    "shows the serving before shopping, then uses the same label and reference mix for cooking and intake",
+    () =>
+      Effect.gen(function* () {
+        const recipe = yield* call({ name: "Kitchen_GetRecipes_ask", input: { id: "cacio" } });
+        expect(recipe).toMatchObject(
+          success({
+            recipes: [{ nutrition: { kcal: 861.3, protein: 39.37 } }],
+            breakdown: [{ nutrition: { kcal: 667.8 } }, { nutrition: { kcal: 193.5 } }],
+          }),
+        );
+
+        const cheese = {
+          ...item,
+          id: "p",
+          food: "pecorino",
+          qty: 50,
+          received: day,
+          place: "fridge",
+        };
+
+        yield* call({
+          name: intake.name,
+          input: { lots: [...Arr.take(intake.input.lots, 1), cheese] },
+        });
+
+        const choices = yield* call({
+          name: "Kitchen_GetCookingOptions_ask",
+          input: { day, minutes: 22, limit: 1 },
+        });
+
+        expect(choices).toMatchObject(
+          success({ choices: [{ id: "cacio", nutrition: { kcal: 834.3 } }] }),
+        );
+        const cooked = yield* call(dinner);
+        expect(cooked).toMatchObject(
+          success({
+            reply: {
+              whole: { kcal: 834.3, source: "estimate using lot data and food references" },
+            },
+          }),
+        );
+        const logged = yield* call(diary);
+        expect(logged).toMatchObject(success({ totals: { kcal: 417.15 }, unmeasured: [] }));
+      }),
   );
   it.effect("rejects inflated moves while allowing a fresh count", () =>
     Effect.gen(function* () {

@@ -1,3 +1,4 @@
+import { references } from "./starter.ts";
 import * as Str from "effect/String";
 import * as Option from "effect/Option";
 import * as K from "@kitchen/contracts";
@@ -5,7 +6,8 @@ import * as Arr from "effect/Array";
 import * as Result from "effect/Result";
 import * as DateTime from "effect/DateTime";
 
-const same = (a: K.Quantity, b: K.Quantity) => a.food === b.food && a.unit === b.unit;
+const same = (a: K.Quantity, b: Pick<K.Quantity, "food" | "unit">) =>
+  a.food === b.food && a.unit === b.unit;
 
 const sum = (rows: ReadonlyArray<K.Quantity>, item: K.Quantity) =>
   Arr.reduce(rows, 0, (n, x) => (same(x, item) ? n + x.qty : n));
@@ -137,26 +139,54 @@ export const allocate = (s: K.State, day: string, items: ReadonlyArray<K.Quantit
   });
 };
 
-export const nutritionOf = (used: ReadonlyArray<K.Lot>) => {
-  const parts = Arr.filterMap(used, (l) =>
-    l.nutrition !== undefined
-      ? Result.succeed(scale(l.nutrition, l.qty / (l.unit === "pc" ? 1 : 100)))
-      : Result.failVoid,
-  );
+type Ingredient = K.Quantity & { readonly nutrition?: K.Nutrition };
+
+const contribution = (item: Ingredient) => {
+  const ref = Option.getOrUndefined(Arr.findFirst(references, (r) => same(item, r)));
+  const basis = item.nutrition ?? ref?.nutrition;
+
+  if (basis === undefined) return { reference: false, ...item };
+
+  const nutrients = scale(basis, item.qty / (item.unit === "pc" ? 1 : 100));
+
+  return { ...item, reference: item.nutrition === undefined, nutrition: nutrients };
+};
+
+export const breakdown = (item: K.Quantity) => {
+  const { nutrition } = contribution(item);
+
+  return nutrition === undefined
+    ? item
+    : { ...item, nutrition: { ...nutrition, ...rounded(nutrition) } };
+};
+
+export const nutritionOf = (items: ReadonlyArray<Ingredient>) => {
+  const parts = Arr.map(items, contribution);
 
   const missingLabels = Arr.dedupe(
-    Arr.filterMap(used, (l) =>
+    Arr.filterMap(parts, (l) =>
       l.nutrition === undefined ? Result.succeed(l.food) : Result.failVoid,
     ),
   );
 
-  if (parts.length === 0) return { missingLabels };
-  const known = rounded(Arr.reduce(parts, zero, add));
+  const known = Arr.filterMap(parts, (l) =>
+    l.nutrition === undefined ? Result.failVoid : Result.succeed(l.nutrition),
+  );
+
+  if (known.length === 0) return { missingLabels };
+
+  const source = Arr.some(parts, (l) => l.reference)
+    ? Arr.some(items, (item) => item.nutrition !== undefined)
+      ? "estimate using lot data and food references"
+      : "estimate using food references"
+    : "lot data";
+
+  const totals = rounded(Arr.reduce(known, zero, add));
 
   if (missingLabels.length > 0)
-    return { missingLabels, nutrition: { ...known, source: "partial lot data" } };
+    return { missingLabels, nutrition: { ...totals, source: "partial " + source } };
 
-  return { nutrition: { ...known, source: "lot data" } };
+  return { nutrition: { ...totals, source } };
 };
 
 export const subtract = (s: K.State, used: ReadonlyArray<K.Lot>) =>
@@ -206,8 +236,10 @@ export const options = (
 
     const recent = Arr.some(s.meals, (m) => m.recipe === r.id && m.day >= week && m.day <= q.day);
 
-    const estimate: Pick<K.Dish, "nutrition" | "missingLabels"> =
-      missing.length > 0 ? {} : nutritionOf(used);
+    const estimate: Pick<K.Dish, "nutrition" | "missingLabels"> = nutritionOf([
+      ...used,
+      ...missing,
+    ]);
 
     const fit =
       q.target !== undefined &&

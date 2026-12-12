@@ -4,7 +4,7 @@ import * as S from "effect/Schema";
 import * as Arr from "effect/Array";
 import * as K from "@kitchen/contracts";
 import { allocate, expired, nutritionOf, remaining, shortages, subtract } from "./planning.ts";
-import { starter } from "./starter.ts";
+import { starter, additions } from "./starter.ts";
 
 class Conflict extends D.Rejection("KitchenConflict", { message: S.String, revision: S.Int }) {}
 
@@ -92,6 +92,15 @@ class AdjustLot extends D.Command(
 ) {}
 
 class RecipeSaved extends D.Event("RecipeSaved", { recipe: K.Recipe }) {}
+
+class ImportRecipes extends D.Command(
+  "ImportRecipes",
+  { ...base, input: { expectedRevision: K.Amount }, events: [RecipeSaved] },
+  {
+    description:
+      "Import the optional GialloZafferano collection once. Keeps existing recipes and ratings. Pass the revision from GetRecipes. No pantry or diary changes.",
+  },
+) {}
 
 class SaveRecipe extends D.Command(
   "SaveRecipe",
@@ -309,6 +318,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     ReceiveStock,
     AdjustLot,
     SaveRecipe,
+    ImportRecipes,
     RecordHomeMeal,
     RecordOutsideMeal,
     SetPortion,
@@ -369,6 +379,13 @@ export class Kitchen extends D.Aggregate("Kitchen", {
         return reject(s, "Opening or expiry precedes receipt. Check lot dates.");
 
       return [event];
+    },
+    ImportRecipes: (s, c) => {
+      if (stale(s, c)) return retry(s);
+
+      const fresh = Arr.filter(additions, (r) => !Arr.some(s.recipes, (x) => x.id === r.id));
+
+      return Arr.map(fresh, (recipe) => new RecipeSaved({ recipe }));
     },
     SaveRecipe: (s, c) => (stale(s, c) ? retry(s) : [new RecipeSaved({ recipe: c.recipe })]),
     RecordHomeMeal: record,
@@ -438,6 +455,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     ReceiveStock: receipt,
     AdjustLot: receipt,
     SaveRecipe: receipt,
+    ImportRecipes: receipt,
     RecordHomeMeal: dishReceipt,
     RecordOutsideMeal: dishReceipt,
     SetPortion: dishReceipt,

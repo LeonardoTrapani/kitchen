@@ -5,7 +5,15 @@ import * as Layer from "effect/Layer";
 import * as Effect from "effect/Effect";
 import * as Arr from "effect/Array";
 import { Kitchen } from "./Kitchen.ts";
-import { daily, expired, remaining, shortages, options } from "./planning.ts";
+import {
+  daily,
+  expired,
+  remaining,
+  shortages,
+  options,
+  nutritionOf,
+  breakdown,
+} from "./planning.ts";
 
 const date = { day: K.Day };
 
@@ -41,11 +49,24 @@ class GetRecipes extends D.Query(
   "GetRecipes",
   {
     input: { id: S.optionalKey(K.Id) },
-    success: S.Struct({ ...revision, recipes: S.Array(K.Recipe) }),
+    success: S.Struct({
+      ...revision,
+      recipes: S.Array(
+        S.Struct({
+          ...K.Recipe.fields,
+          nutrition: S.optionalKey(K.Nutrition),
+          missingLabels: K.Id.pipe(S.Array, S.optionalKey),
+        }),
+      ),
+      breakdown: S.Struct({
+        ...K.Quantity.fields,
+        nutrition: S.optionalKey(K.Nutrition),
+      }).pipe(S.Array, S.optionalKey),
+    }),
   },
   {
     description:
-      "Recipe quantities, equipment, rating and GialloZafferano links. Pass id for one recipe.",
+      "Personal serving estimates from food references, independent of stock. Pass id for ingredient breakdowns and source URLs. missingLabels means incomplete. GetCookingOptions prefers actual lot labels.",
   },
 ) {}
 
@@ -86,7 +107,7 @@ class GetCookingOptions extends D.Query(
   },
   {
     description:
-      "Top 3 feasible meals first. Default equipment is oven and pan. Pass available equipment, avoided food ids, optional daily target and time. See missing items, urgent food, estimated lots to check and repeat flag.",
+      "Top 3 feasible meals first. Default equipment is oven and pan. Pass available equipment, avoided food ids, optional daily target and time. missing is a stock gap. Nutrition prefers lot labels, then references. missingLabels means incomplete.",
   },
 ) {}
 
@@ -152,9 +173,18 @@ export const handlers = Layer.mergeAll(
       return Effect.fn("GetRecipes")(function* (q) {
         const s = yield* read;
 
-        return {
+        const matches = Arr.filter(s.recipes, (r) => q.id === undefined || q.id === r.id);
+
+        const result = {
           revision: s.revision,
-          recipes: Arr.filter(s.recipes, (r) => q.id === undefined || q.id === r.id),
+          recipes: Arr.map(matches, (r) => ({ ...r, ...nutritionOf(r.ingredients) })),
+        };
+
+        if (q.id === undefined) return result;
+
+        return {
+          ...result,
+          breakdown: Arr.flatMap(matches, (r) => Arr.map(r.ingredients, breakdown)),
         };
       });
     }),
@@ -224,6 +254,7 @@ const commands = [
   "ReceiveStock",
   "AdjustLot",
   "SaveRecipe",
+  "ImportRecipes",
 ] as const;
 
 export class KitchenApi extends D.Api("Kitchen", {

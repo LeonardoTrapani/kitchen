@@ -1,8 +1,10 @@
 import { it } from "@effect/vitest";
-import { expect } from "vite-plus/test";
+import * as Arr from "effect/Array";
+import { assert, expect } from "vite-plus/test";
 import * as S from "effect/Schema";
 import * as K from "@kitchen/contracts";
-import { allocate, shortages } from "../src/planning.ts";
+import { starter, additions, references } from "../src/starter.ts";
+import { allocate, shortages, nutritionOf } from "../src/planning.ts";
 
 const milk = { food: "latte", unit: "ml", qty: 500 } as const;
 
@@ -41,4 +43,36 @@ it("uses the nearest expiry across lots and combines repeated ingredients", () =
 it("rejects dates which roll over into another month", () => {
   expect(S.is(K.Day)("2026-02-29")).toBe(false);
   expect(S.is(K.Day)("2028-02-29")).toBe(true);
+});
+
+it("scales reference values by matching unit and keeps unknown food visible", () => {
+  const pasta = { food: "spaghetti", unit: "g", qty: 100 } as const;
+
+  expect(nutritionOf([pasta, { ...pasta, unit: "ml" }])).toMatchObject({
+    nutrition: { kcal: 371, source: "partial estimate using food references" },
+    missingLabels: ["spaghetti"],
+  });
+  expect(nutritionOf([{ food: "uova", unit: "pc", qty: 2 }])).toMatchObject({
+    nutrition: { kcal: 143, protein: 12.56 },
+  });
+});
+
+it("checks reference coverage and calorie consistency for every catalog serving", () => {
+  const recipes = [...starter, ...additions];
+
+  expect(new Set(Arr.map(recipes, (r) => r.id)).size).toEqual(20);
+  expect(new Set(Arr.map(references, (r) => r.food + "/" + r.unit)).size).toEqual(
+    references.length,
+  );
+
+  for (const recipe of recipes) {
+    const { nutrition, missingLabels } = nutritionOf(recipe.ingredients);
+
+    expect(missingLabels, recipe.id).toBeUndefined();
+    assert.isDefined(nutrition, recipe.id);
+
+    const energy = 4 * (nutrition.protein + nutrition.carbs) + 9 * nutrition.fat;
+
+    expect(Math.abs(nutrition.kcal - energy), recipe.id).toBeLessThan(nutrition.kcal * 0.05);
+  }
 });
