@@ -3,7 +3,15 @@ import * as D from "@alchemy.run/domain";
 import * as S from "effect/Schema";
 import * as Arr from "effect/Array";
 import * as K from "@kitchen/contracts";
-import { allocate, expired, nutritionOf, remaining, shortages, subtract } from "./planning.ts";
+import {
+  allocate,
+  expired,
+  foodTable,
+  nutritionOf,
+  remaining,
+  shortages,
+  subtract,
+} from "./planning.ts";
 import { starter, additions } from "./starter.ts";
 
 class Conflict extends D.Rejection("KitchenConflict", { message: S.String, revision: S.Int }) {}
@@ -112,6 +120,32 @@ class SaveRecipe extends D.Command(
   {
     description:
       "Save or replace a GialloZafferano recipe including source link, quantities for one personal serving, equipment and rating 0–10.",
+  },
+) {}
+
+class FoodUpserted extends D.Event("FoodUpserted", { entry: K.Food }) {}
+
+class UpsertFood extends D.Command(
+  "UpsertFood",
+  { ...base, input: { entry: K.Food, expectedRevision: K.Amount }, events: [FoodUpserted] },
+  {
+    description:
+      "Chef only. Add or replace one gram-based reference. Use GetFoods revision, lowercase food slug, matchedAs description and per100g kcal, protein, carbs, fat and source. Lot labels win. Logged meals stay unchanged.",
+  },
+) {}
+
+class LeftoverExpirySet extends D.Event("LeftoverExpirySet", K.LeftoverExpiry) {}
+
+class SetLeftoverExpiry extends D.Command(
+  "SetLeftoverExpiry",
+  {
+    ...base,
+    input: { ...K.LeftoverExpiry, expectedRevision: K.Amount },
+    events: [LeftoverExpirySet],
+  },
+  {
+    description:
+      "Chef only. Set or correct an existing leftover expiry (inclusive YYYY-MM-DD, null for unknown). Use dish id and current revision from Inventory. Leaves portions and macros unchanged.",
   },
 ) {}
 
@@ -234,7 +268,9 @@ const record = (s: K.State, c: RecordHomeMeal) => {
         ". Reconcile via Inventory.",
     );
   const used = allocate(s, c.day, ingredients);
-  const nutrients = c.nutrition !== undefined ? { nutrition: c.nutrition } : nutritionOf(used);
+
+  const nutrients =
+    c.nutrition !== undefined ? { nutrition: c.nutrition } : nutritionOf(used, foodTable(s));
 
   const dish = K.Dish.make({
     id: c.id,
@@ -316,6 +352,8 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     AdjustLot,
     SaveRecipe,
     ImportRecipes,
+    UpsertFood,
+    SetLeftoverExpiry,
     RecordHomeMeal,
     RecordOutsideMeal,
     SetPortion,
@@ -389,6 +427,24 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       return Arr.map(fresh, (recipe) => new RecipeSaved({ recipe }));
     },
     SaveRecipe: (s, c) => (stale(s, c) ? retry(s) : [new RecipeSaved({ recipe: c.recipe })]),
+    UpsertFood: (s, c) => (stale(s, c) ? retry(s) : [new FoodUpserted({ entry: c.entry })]),
+    SetLeftoverExpiry: (s, c) => {
+      if (stale(s, c)) return retry(s);
+      const dish = Option.getOrUndefined(Arr.findFirst(s.meals, (m) => m.id === c.dish));
+
+      if (dish === undefined || dish.external || remaining(dish) === 0)
+        return reject(s, "Expected a home dish with leftovers. Check Inventory.");
+      const expires = c.expires;
+
+      if (
+        expires !== null &&
+        (expires < dish.day ||
+          Arr.some(dish.logs, (l) => l.percent > 0 && l.by !== "waste" && l.day > expires))
+      )
+        return reject(s, "Expiry precedes preparation or a recorded serving.");
+
+      return [new LeftoverExpirySet({ dish: c.dish, expires })];
+    },
     RecordHomeMeal: record,
     RecordOutsideMeal: (s, c) => {
       if (stale(s, c)) return retry(s);
@@ -444,6 +500,16 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       lots: Arr.flatMap(s.lots, (l) => (l.id !== e.id ? [l] : e.qty > 0 ? [adjusted(l, e)] : [])),
     }),
     RecipeSaved: (s, e) => ({ ...next(s), recipes: replace(s.recipes, e.recipe) }),
+    FoodUpserted: (s, e) => ({
+      ...next(s),
+      foods: [...Arr.filter(s.foods ?? [], (f) => f.food !== e.entry.food), e.entry],
+    }),
+    LeftoverExpirySet: (s, e) =>
+      editDish(s, e.dish, (m) => {
+        const { expires: _old, ...dish } = m;
+
+        return e.expires === null ? dish : { ...dish, expires: e.expires };
+      }),
     MealRecorded: (s, e) => ({
       ...next(s),
       lots: subtract(s, e.used),
@@ -465,6 +531,8 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     AdjustLot: receipt,
     SaveRecipe: receipt,
     ImportRecipes: receipt,
+    UpsertFood: receipt,
+    SetLeftoverExpiry: receipt,
     RecordHomeMeal: dishReceipt,
     RecordOutsideMeal: dishReceipt,
     SetPortion: dishReceipt,

@@ -173,14 +173,28 @@ export const allocate = (s: K.State, day: string, items: ReadonlyArray<K.Quantit
 
 type Ingredient = K.Quantity & { readonly nutrition?: K.Nutrition };
 
-const referenceFor = (item: K.Quantity) =>
-  Option.getOrUndefined(Arr.findFirst(references, (r) => same(item, r)));
+export const foodTable = (s: K.State): ReadonlyArray<K.Reference> => {
+  const saved = s.foods ?? [];
+
+  return [
+    ...Arr.map(saved, (f): K.Reference => ({
+      food: f.food,
+      matchedAs: f.matchedAs,
+      nutrition: f.per100g,
+      unit: "g",
+    })),
+    ...Arr.filter(references, (r) => r.unit !== "g" || !Arr.some(saved, (f) => f.food === r.food)),
+  ];
+};
+
+const referenceFor = (item: K.Quantity, table: ReadonlyArray<K.Reference>) =>
+  Option.getOrUndefined(Arr.findFirst(table, (r) => same(item, r)));
 
 const forQuantity = (item: K.Quantity, basis: K.Nutrition) =>
   scale(basis, item.qty / (item.unit === "pc" ? 1 : 100));
 
-const contribution = (item: Ingredient) => {
-  const ref = referenceFor(item);
+const contribution = (item: Ingredient, table: ReadonlyArray<K.Reference>) => {
+  const ref = referenceFor(item, table);
   const basis = item.nutrition ?? ref?.nutrition;
 
   if (basis === undefined) return { reference: false, ...item };
@@ -190,8 +204,8 @@ const contribution = (item: Ingredient) => {
   return { ...item, reference: item.nutrition === undefined, nutrition: nutrients };
 };
 
-export const breakdown = (item: K.Quantity) => {
-  const ref = referenceFor(item);
+export const breakdown = (item: K.Quantity, table: ReadonlyArray<K.Reference>) => {
+  const ref = referenceFor(item, table);
 
   if (ref === undefined) return item;
 
@@ -200,8 +214,11 @@ export const breakdown = (item: K.Quantity) => {
   return { ...ref, ...item, nutrition: { ...nutrition, ...rounded(nutrition) } };
 };
 
-export const nutritionOf = (items: ReadonlyArray<Ingredient>) => {
-  const parts = Arr.map(items, contribution);
+export const nutritionOf = (
+  items: ReadonlyArray<Ingredient>,
+  table: ReadonlyArray<K.Reference> = references,
+) => {
+  const parts = Arr.map(items, (item) => contribution(item, table));
 
   const missingLabels = Arr.dedupe(
     Arr.filterMap(parts, (l) =>
@@ -260,6 +277,7 @@ export const options = (
   const today = DateTime.makeUnsafe(q.day);
   const soon = DateTime.formatIsoDateUtc(DateTime.add(today, { days: 2 }));
   const week = DateTime.formatIsoDateUtc(DateTime.subtract(today, { days: 7 }));
+  const table = foodTable(s);
   const { totals, unmeasured, plan } = daily(s, q.day);
 
   const recipes = Arr.filter(
@@ -286,10 +304,10 @@ export const options = (
 
     const recent = Arr.some(s.meals, (m) => m.recipe === r.id && m.day >= week && m.day <= q.day);
 
-    const estimate: Pick<K.Dish, "nutrition" | "missingLabels"> = nutritionOf([
-      ...used,
-      ...missing,
-    ]);
+    const estimate: Pick<K.Dish, "nutrition" | "missingLabels"> = nutritionOf(
+      [...used, ...missing],
+      table,
+    );
 
     const known =
       estimate.missingLabels === undefined && unmeasured.length === 0

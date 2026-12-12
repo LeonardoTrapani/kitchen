@@ -140,9 +140,9 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
       );
       const cooked = yield* call(dinner);
       expect(cooked).toMatchObject(success({ reply: { remaining: 50, whole: { kcal: 845.3 } } }));
-      const repeat = yield* call({ ...dinner, as: "coach" });
+      const repeat = yield* call(dinner);
       expect(repeat).toEqual(cooked);
-      const other = yield* call({ ...dinner, as: "coach", commandId: "duplicate" });
+      const other = yield* call({ ...dinner, commandId: "duplicate" });
       expect(other).toMatchObject(conflict);
       const first = yield* call(diary);
       expect(first).toMatchObject(success({ totals: { kcal: 422.65, protein: 19.55 } }));
@@ -389,6 +389,220 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
       expect(move).toMatchObject(conflict);
       const count = yield* call({ ...action, input: { ...action.input, reason: "count" } });
       expect(count).toMatchObject(success({ reply: { revision: 2 } }));
+    }),
+  );
+  it.effect("denies home cooking and reference or expiry changes on the Coach route", () =>
+    Effect.gen(function* () {
+      yield* call(intake);
+
+      const tools = yield* call({ name: "list", as: "coach" });
+
+      const chefOnly = [
+        "Kitchen_RecordHomeMeal_send",
+        "Kitchen_UpsertFood_send",
+        "Kitchen_SetLeftoverExpiry_send",
+      ];
+
+      const replies = yield* Effect.forEach(
+        chefOnly,
+        (name) => call({ ...dinner, name, as: "coach" }),
+        { concurrency: 1 },
+      );
+
+      for (const name of chefOnly) {
+        expect(tools).not.toMatchObject({
+          body: { result: { tools: expect.arrayContaining([expect.objectContaining({ name })]) } },
+        });
+      }
+
+      for (const denied of replies) {
+        expect(denied).toMatchObject({ body: { error: { code: -32602 } } });
+      }
+
+      const stock = yield* call(inventory);
+
+      expect(stock).toMatchObject(success({ revision: 1, lots: [{ qty: 500 }, { qty: 100 }] }));
+
+      const outside = yield* call({
+        name: "Kitchen_RecordOutsideMeal_send",
+        as: "coach",
+        input: {
+          id: "outside",
+          title: "Snack",
+          day,
+          nutrition: { kcal: 100, protein: 10, carbs: 15, fat: 0, source: "label" },
+        },
+      });
+
+      expect(outside).toMatchObject(success({ reply: { revision: 2 } }));
+      const after = yield* call(inventory);
+
+      expect(after).toMatchObject(success({ lots: [{ qty: 500 }, { qty: 100 }] }));
+    }),
+  );
+  it.effect(
+    "upserts a gram reference, preserving cooked totals, stock labels and idempotency",
+    () =>
+      Effect.gen(function* () {
+        const entry = {
+          food: "pecorino",
+          matchedAs: "Test cheese",
+          per100g: { kcal: 300, protein: 20, carbs: 1, fat: 24, source: "sample label" },
+        };
+
+        const action = {
+          name: "Kitchen_UpsertFood_send",
+          commandId: "replace",
+          input: { expectedRevision: 0, entry },
+        };
+
+        const saved = yield* call(action);
+
+        expect(saved).toMatchObject(success({ reply: { revision: 1 } }));
+
+        const lookup = yield* call({
+          name: "Kitchen_GetFoods_ask",
+          as: "coach",
+          input: { food: "pecorino" },
+        });
+
+        expect(lookup).toMatchObject(success({ foods: [{ unit: "g", nutrition: entry.per100g }] }));
+        const recipe = yield* call({ name: "Kitchen_GetRecipes_ask", input: { id: "cacio" } });
+
+        expect(recipe).toMatchObject(success({ recipes: [{ nutrition: { kcal: 817.8 } }] }));
+        yield* call({
+          name: intake.name,
+          input: {
+            lots: [
+              {
+                ...item,
+                id: "s",
+                place: "pantry",
+                received: day,
+                nutrition: { kcal: 350, protein: 12, carbs: 70, fat: 1, source: "packet" },
+              },
+              { id: "p", food: "pecorino", qty: 100, unit: "g", place: "fridge", received: day },
+            ],
+          },
+        });
+
+        const choices = yield* call({
+          name: "Kitchen_GetCookingOptions_ask",
+          input: { day, minutes: 22, limit: 1 },
+        });
+
+        expect(choices).toMatchObject(
+          success({ choices: [{ id: "cacio", nutrition: { kcal: 780 } }] }),
+        );
+        const cooked = yield* call(dinner);
+
+        expect(cooked).toMatchObject(success({ reply: { revision: 3, whole: { kcal: 780 } } }));
+        const later = yield* call(action);
+
+        expect(later).toEqual(saved);
+        const stale = yield* call({ ...action, commandId: "stale" });
+
+        expect(stale).toMatchObject(conflict);
+        const replacement = { ...entry, per100g: { ...entry.per100g, kcal: 320 } };
+
+        yield* call({ name: action.name, input: { expectedRevision: 3, entry: replacement } });
+        const frozen = yield* call(diary);
+
+        expect(frozen).toMatchObject(success({ revision: 4, totals: { kcal: 390 } }));
+        const updated = yield* call({ name: "Kitchen_GetRecipes_ask", input: { id: "cacio" } });
+
+        expect(updated).toMatchObject(success({ recipes: [{ nutrition: { kcal: 827.8 } }] }));
+
+        const added = yield* call({
+          name: action.name,
+          input: { expectedRevision: 4, entry: { ...entry, food: "sample" } },
+        });
+
+        expect(added).toMatchObject(success({ reply: { revision: 5 } }));
+        const newFood = yield* call({ name: "Kitchen_GetFoods_ask", input: { food: "sample" } });
+
+        expect(newFood).toMatchObject(
+          success({ foods: [{ food: "sample", nutrition: entry.per100g }] }),
+        );
+      }),
+  );
+  it.effect("dates, corrects and clears leftovers without rewriting portions or inventory", () =>
+    Effect.gen(function* () {
+      yield* call(intake);
+      yield* call(dinner);
+
+      const name = "Kitchen_SetLeftoverExpiry_send";
+
+      const set = (expires: string, expectedRevision: number) =>
+        call({ name, input: { dish: "dinner", expires, expectedRevision } });
+
+      const tomorrow = "2026-12-13";
+
+      const stale = yield* set(day, 1);
+
+      expect(stale).toMatchObject(conflict);
+
+      const tooEarly = yield* set("2026-12-11", 2);
+
+      expect(tooEarly).toMatchObject(conflict);
+
+      const dated = yield* set(day, 2);
+
+      expect(dated).toMatchObject(success({ reply: { revision: 3 } }));
+      const expired = yield* call({ ...inventory, input: { day: tomorrow } });
+
+      expect(expired).toMatchObject(
+        success({ leftovers: [{ expired: true, expires: day, remaining: 50 }] }),
+      );
+
+      const portion = {
+        name: "Kitchen_SetPortion_send",
+        as: "coach",
+        input: { dish: "dinner", log: { id: "later", day: tomorrow, percent: 20, by: "me" } },
+      } as const;
+
+      const refused = yield* call(portion);
+
+      expect(refused).toMatchObject(conflict);
+
+      const extended = yield* set(tomorrow, 3);
+
+      expect(extended).toMatchObject(success({ reply: { revision: 4 } }));
+
+      const served = yield* call(portion);
+
+      expect(served).toMatchObject(success({ reply: { revision: 5, remaining: 30 } }));
+
+      const retroactive = yield* set(day, 5);
+
+      expect(retroactive).toMatchObject(conflict);
+
+      const unknown = yield* call({
+        name,
+        input: { dish: "dinner", expires: null, expectedRevision: 5 },
+      });
+
+      expect(unknown).toMatchObject(success({ reply: { revision: 6 } }));
+      const cleared = yield* call({ ...inventory, input: { day: tomorrow } });
+
+      expect(cleared).toMatchObject(
+        success({
+          lots: [{ qty: 320 }, { qty: 50 }],
+          leftovers: [{ expiryUnknown: true, remaining: 30 }],
+        }),
+      );
+
+      const logged = yield* call(diary);
+
+      expect(logged).toMatchObject(success({ totals: { kcal: 422.65 } }));
+      yield* call({
+        ...portion,
+        input: { dish: "dinner", log: { ...portion.input.log, percent: 50 } },
+      });
+
+      const empty = yield* set(tomorrow, 7);
+
+      expect(empty).toMatchObject(conflict);
     }),
   );
 });

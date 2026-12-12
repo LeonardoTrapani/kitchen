@@ -2,6 +2,8 @@
 
 One personal kitchen for Chef and Coach. Agents handle conversation, pictures, product lookup and checkout externally. This service owns stock, recipes, purchases and intake. It calls no language model or retailer.
 
+See the [isolated test stage and Executor setup](docs/test-stage.md) for bot evaluation.
+
 ## Run locally
 
 Use Node 24.11.1+ and pnpm 12.23.0. Use a private working directory. Alchemy keeps local infrastructure state, bindings and development data under the ignored `.alchemy/` directory. Do not share that directory or reuse a test stage for real meals.
@@ -18,10 +20,10 @@ pnpm exec alchemy dev --stage personal
 
 Connect to the printed origin with Streamable HTTP, sessionless MCP `2026-07-28`. Set the matching bearer token in the client's secret store. The Worker refuses identical tokens or tokens shorter than 32 characters. Clients limited to earlier sessionful versions need an adapter. Use a personal Cloudflare profile for a deployment. The local state store tracks infrastructure. The application stores each kitchen in a Durable Object with EU jurisdiction.
 
-| Endpoint         | Access                                                      |
-| ---------------- | ----------------------------------------------------------- |
-| `/mcp` · Chef    | Recipes, shopping, inventory and meals. Reads Coach targets |
-| `/coach` · Coach | Sets targets and reviews the diary. Can also write meals    |
+| Endpoint         | Access                                                           |
+| ---------------- | ---------------------------------------------------------------- |
+| `/mcp` · Chef    | Recipes, shopping, inventory and meals. Reads Coach targets      |
+| `/coach` · Coach | Sets targets, logs outside meals and corrects portions or macros |
 
 The separate route registries share the same aggregate. A home meal consumes stock and records the first portion atomically. Queries read the current aggregate directly. A personal workload bounds the cost of reading the retained history. Reassess storage before supporting multiple households.
 
@@ -29,10 +31,10 @@ The separate route registries share the same aggregate. A home meal consumes sto
 
 Install only the appropriate skill folder in each agent's skill directory. Configure its MCP client separately with the corresponding endpoint and bearer token. A skill contains operating instructions and no credentials. It does not register a server.
 
-| Agent | Skill                                          | Connection | First check                                       |
-| ----- | ---------------------------------------------- | ---------- | ------------------------------------------------- |
-| Chef  | [kitchen-chef](skills/kitchen-chef/SKILL.md)   | /mcp       | Inventory is visible and SetTargets is absent     |
-| Coach | [kitchen-coach](skills/kitchen-coach/SKILL.md) | /coach     | SetTargets is visible and ImportRecipes is absent |
+| Agent | Skill                                          | Connection | First check                                        |
+| ----- | ---------------------------------------------- | ---------- | -------------------------------------------------- |
+| Chef  | [kitchen-chef](skills/kitchen-chef/SKILL.md)   | /mcp       | Inventory is visible and SetTargets is absent      |
+| Coach | [kitchen-coach](skills/kitchen-coach/SKILL.md) | /coach     | SetTargets is visible and RecordHomeMeal is absent |
 
 Try a read-only handoff first. Ask both agents for GetRecipes with id `cacio`. Expect one serving of 180 g dry pasta and 50 g cheese. The reference estimate is 869.3 kcal. The agents must agree on the same recipe revision before testing a write.
 
@@ -68,6 +70,32 @@ The [food table](packages/domain/data/foods.json) contains sourced estimates, ea
 - A whole-dish override takes priority. Use one for yolks only, discarded coating or fat left in the pan. An unmatched ingredient or unit goes in missingLabels. A partial estimate covers known quantities only. A complete estimate still has uncertainty.
 - The tests compare the reference kcal against 4 kcal/g for protein and carbohydrate and 9 kcal/g for fat within 5% for this catalog. This detects transcription and unit errors. It cannot validate the composition of a particular meal.
 
+## Food references and expiry corrections
+
+Both agents can read `Kitchen_GetFoods_ask` with an optional exact food slug. Chef can use `Kitchen_UpsertFood_send` with a stable command id and the latest GetFoods revision. A synthetic example follows.
+
+```json
+{
+  "commandId": "example-reference-1",
+  "input": {
+    "expectedRevision": 0,
+    "entry": {
+      "food": "sample-cheese",
+      "matchedAs": "Synthetic cheese, as sold",
+      "per100g": { "kcal": 300, "protein": 20, "carbs": 1, "fat": 24, "source": "synthetic label" }
+    }
+  }
+}
+```
+
+Saved gram references override the default table for the same food and unit. Units remain distinct. A clove of garlic and 100 g of garlic have separate references. Lot labels take precedence. Existing dishes keep their original macros.
+
+The [optional seed](packages/domain/data/foods.seed.json) has 75 rows from [CREA, Tabelle di composizione degli alimenti, 2019, L. Marletta and E. Camilli](https://alimentinutrizione.it/tabelle-di-composizione-degli-alimenti) and 30 from [USDA FoodData Central](https://fdc.nal.usda.gov/). Each entry cites its source. CREA lists available carbs, USDA generally reports total carbs. Trace amounts are represented as zero where marked. Use edible grams, excluding shells and bones. Check matchedAs for proxies, especially scamorza for provola and caciottina for primo sale. The USDA entries for impasto-pizza, ragu, ricotta-salata and porcini-secchi are branded examples. Tonnarelli uses dry egg pasta. For fresh weights use pasta-fresca or the actual label. Use package weights and labels to resolve ambiguity.
+
+CREA [garlic 005000](https://alimentinutrizione.it/tabelle-nutrizionali/005000) reports 53 kcal, 8.4 g protein, 1 g available carbohydrate, 0.8 g fat and 4.3 g fibre per 100 g. It uses Southgate energy. Keep published values, including fibre-rich or alcoholic foods where a simple 4/4/9 calculation differs. The seed is applied explicitly and never runs on deployment.
+
+Chef alone can call `Kitchen_SetLeftoverExpiry_send` with dish, expires and expectedRevision from Inventory. The expiry date is inclusive. Use null to clear a mistaken date. A date before cooking or a recorded serving is rejected. Outside meals and fully used dishes have no editable leftover.
+
 ## Agent contract
 
 Call `tools/list` for schemas. Names are `Kitchen_<command>_send` and `Kitchen_<query>_ask`. Use `{"input":{...}}` and add a top-level `commandId` for every write. Persist a stable id for each message and operation. Resend the exact same arguments on timeout. A successful response contains the original receipt. Use a new command id for a correction. Read the returned revision and pass `input.expectedRevision` when acting on a previous read. On conflict, refresh and reconcile.
@@ -77,7 +105,7 @@ Call `tools/list` for schemas. Names are `Kitchen_<command>_send` and `Kitchen_<
 - `Inventory` reports current balances and open orders. The day filters future arrivals and evaluates expiry. This is not a historical snapshot. Missing expiry means unknown. Never infer food safety from a missing date. Use `AdjustLot` with the last revision and absolute remaining quantity for counts, opening, moving or discarding. Zero removes a package. A removal by someone else never changes intake.
 - `GetCookingOptions` uses the dated plan automatically. Pass dislikes from the agent profile in `avoid`. The top three can include near misses. Check `missing`, `check` and dates before suggesting a meal. The ten initial recipes are personal GialloZafferano adaptations, with seasoning omitted and a default rank of seven unless preference is known. A recipe represents one serving. `SaveRecipe` replaces its full definition. Source links are references only.
 - `ShoppingList` combines one serving per requested recipe and extra needs. Omitting both proposes three high-rated dinners. Check unknown ids and use `neededBy` for time-sensitive purchases. A cart and a confirmed order reduce what remains to buy, never what is available to cook. `SaveOrder` replaces the same cart id at checkout. On final delivery pass its order id to `ReceiveStock` with only the goods received, including substitutes. Missing goods return to the next shopping calculation. Use `CancelOrder` for a completely empty delivery.
-- `RecordHomeMeal` takes a stable shared dish id, for example `2026-12-12-dinner-cacio`. Check the diary before logging the same meal from another bot. Distinct ids are distinct dishes. Explicit ingredients replace the whole recipe. Optional nutrition replaces label calculations for the whole cooked batch, useful when only part of an ingredient is eaten, such as egg yolks. The initial log id equals the dish id. Zero percent means prep. `RecordOutsideMeal` leaves stock untouched.
+- Chef alone logs home cooking. `RecordHomeMeal` takes a stable shared dish id, for example `2026-12-12-dinner-cacio`. Check the diary for an existing dish before logging. Distinct ids are distinct dishes. Explicit ingredients replace the whole recipe. Optional nutrition replaces label calculations for the whole cooked batch, useful when only part of an ingredient is eaten, such as egg yolks. The initial log id equals the dish id. Zero percent means prep. `RecordOutsideMeal` leaves stock untouched.
 - `SetPortion` uses absolute percentages of the original dish. Reuse a log id to correct it, use a fresh id for a later serving. Only `me` enters the diary. `others` and `waste` account for leftovers. Zero cancels a share without undoing cooking. Corrections to raw counts use `AdjustLot` separately.
 - `Diary` totals measured contributions. Treat any `unmeasured` entries as incomplete, including partial totals. Use `SetNutrition` to replace the original batch's nutrition with a sourced total. It updates every portion without withdrawing stock again.
 

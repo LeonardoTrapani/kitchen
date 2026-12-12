@@ -15,14 +15,6 @@ export const starter: ReadonlyArray<K.Recipe> = original;
 
 export const additions: ReadonlyArray<K.Recipe> = additional;
 
-const reference = S.Struct({
-  food: K.Id,
-  unit: K.Quantity.fields.unit,
-  nutrition: K.Nutrition,
-  matchedAs: K.Text,
-  gramsPerPiece: S.optionalKey(K.Positive),
-});
+S.asserts(S.Array(K.Reference), foods);
 
-S.asserts(S.Array(reference), foods);
-
-export const references: ReadonlyArray<typeof reference.Type> = foods;
+export const references: ReadonlyArray<K.Reference> = foods;

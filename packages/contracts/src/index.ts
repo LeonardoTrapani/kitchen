@@ -134,6 +134,36 @@ export const Match = {
   gramsPerPiece: S.optionalKey(Positive),
 };
 
+export const Reference = S.Struct({
+  food: Id,
+  unit: Quantity.fields.unit,
+  nutrition: Nutrition,
+  matchedAs: Text,
+  gramsPerPiece: S.optionalKey(Positive),
+});
+
+export type Reference = typeof Reference.Type;
+
+const label = Text.check(S.isPattern(/\S/));
+
+const grams = S.Finite.check(Range(100));
+
+export const Food = S.Struct({
+  food: Id,
+  matchedAs: label,
+  per100g: S.Struct({
+    kcal: S.Finite.check(Range(900)),
+    protein: grams,
+    carbs: grams,
+    fat: grams,
+    source: label,
+  }),
+});
+
+export type Food = typeof Food.Type;
+
+export const LeftoverExpiry = { dish: Id, expires: S.NullOr(Day) };
+
 export const State = S.Struct({
   lots: S.Array(Lot),
   orders: S.Array(Order),
@@ -141,6 +171,7 @@ export const State = S.Struct({
   seenLots: S.Array(Id),
   recipes: S.Array(Recipe),
   meals: S.Array(Dish),
+  foods: Food.pipe(S.Array, S.optionalKey),
   targets: TargetChange.pipe(S.Array, S.optionalKey),
   revision: S.Int,
 });

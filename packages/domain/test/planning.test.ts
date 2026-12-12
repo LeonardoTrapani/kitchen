@@ -1,3 +1,4 @@
+import seed from "../data/foods.seed.json" with { type: "json" };
 import { it } from "@effect/vitest";
 import * as Arr from "effect/Array";
 import { assert, expect } from "vite-plus/test";
@@ -151,4 +152,53 @@ it("prefers an expiring lot over a half-gram protein improvement within the calo
 
   const ranked = options(kitchen, { day, minutes: 10 });
   expect(ranked.choices[0]).toMatchObject({ id: "soon", urgent: ["soon"] });
+});
+
+it("validates the opt-in gram seed and keeps its rows out of default kitchens", () => {
+  S.asserts(S.Array(K.Food), seed);
+
+  const keys = new Set(Arr.map(seed, (entry) => entry.food));
+
+  expect(keys.size).toEqual(seed.length);
+
+  for (const entry of seed) {
+    expect(entry.per100g.source).toMatch(
+      /^https:\/\/(alimentinutrizione\.it\/tabelle-nutrizionali\/\d+|fdc\.nal\.usda\.gov\/food-details\/\d+\/nutrients)$/,
+    );
+    expect(Arr.some(references, (r) => r.food === entry.food && r.unit === "g")).toBe(false);
+  }
+
+  for (const key of [
+    "speck",
+    "vongole",
+    "melanzane",
+    "champignon",
+    "salmone",
+    "orata",
+    "manzo",
+    "provola",
+    "prosciutto-cotto",
+    "avocado",
+  ]) {
+    expect(keys.has(key)).toBe(true);
+  }
+
+  // CREA 005000 reports available carbohydrate separately from fibre.
+  expect(seed).toContainEqual(
+    expect.objectContaining({
+      food: "aglio",
+      per100g: {
+        kcal: 53,
+        protein: 8.4,
+        carbs: 1,
+        fat: 0.8,
+        source: "https://alimentinutrizione.it/tabelle-nutrizionali/005000",
+      },
+    }),
+  );
+
+  const sample = Arr.getUnsafe(seed, 0);
+
+  expect(S.is(K.Food)({ ...sample, per100g: { ...sample.per100g, source: " " } })).toBe(false);
+  expect(S.is(K.Food)({ ...sample, per100g: { ...sample.per100g, fat: 101 } })).toBe(false);
 });

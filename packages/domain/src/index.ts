@@ -13,6 +13,7 @@ import {
   options,
   nutritionOf,
   breakdown,
+  foodTable,
 } from "./planning.ts";
 
 const date = { day: K.Day };
@@ -42,6 +43,18 @@ class Diary extends D.Query(
   {
     description:
       "Intake and active Coach plan for day YYYY-MM-DD. Signed remaining is omitted for incomplete intake. kcal and grams of protein/carbs/fat. Totals cover known amounts only. unmeasured contains log ids. See entries[].dish for SetNutrition and missingLabels for gaps.",
+  },
+) {}
+
+class GetFoods extends D.Query(
+  "GetFoods",
+  {
+    input: { food: S.optionalKey(K.Id) },
+    success: S.Struct({ ...revision, foods: S.Array(K.Reference) }),
+  },
+  {
+    description:
+      "Look up nutrition references by exact food slug. Omit food for the full table. Per 100 g/ml or per piece as shown by unit. Includes source, matchedAs and current revision.",
   },
 ) {}
 
@@ -172,6 +185,20 @@ export const handlers = Layer.mergeAll(
       });
     }),
   ),
+  GetFoods.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("GetFoods")(function* (q) {
+        const s = yield* read;
+
+        return {
+          revision: s.revision,
+          foods: Arr.filter(foodTable(s), (f) => q.food === undefined || f.food === q.food),
+        };
+      });
+    }),
+  ),
   GetRecipes.toLayer(
     Effect.gen(function* () {
       const { read } = yield* home;
@@ -179,18 +206,21 @@ export const handlers = Layer.mergeAll(
       return Effect.fn("GetRecipes")(function* (q) {
         const s = yield* read;
 
+        const table = foodTable(s);
         const matches = Arr.filter(s.recipes, (r) => q.id === undefined || q.id === r.id);
 
         const result = {
           revision: s.revision,
-          recipes: Arr.map(matches, (r) => ({ ...r, ...nutritionOf(r.ingredients) })),
+          recipes: Arr.map(matches, (r) => ({ ...r, ...nutritionOf(r.ingredients, table) })),
         };
 
         if (q.id === undefined) return result;
 
         return {
           ...result,
-          breakdown: Arr.flatMap(matches, (r) => Arr.map(r.ingredients, breakdown)),
+          breakdown: Arr.flatMap(matches, (r) =>
+            Arr.map(r.ingredients, (i) => breakdown(i, table)),
+          ),
         };
       });
     }),
@@ -246,15 +276,25 @@ export const handlers = Layer.mergeAll(
 
 export class KitchenModel extends D.Model("PersonalKitchen", {
   aggregates: [Kitchen],
-  queries: [Inventory, Diary, GetRecipes, ShoppingList, GetCookingOptions],
+  queries: [Inventory, Diary, GetFoods, GetRecipes, ShoppingList, GetCookingOptions],
 }) {}
 
-const queries = ["Inventory", "Diary", "GetRecipes", "ShoppingList", "GetCookingOptions"] as const;
+const queries = [
+  "Inventory",
+  "Diary",
+  "GetFoods",
+  "GetRecipes",
+  "ShoppingList",
+  "GetCookingOptions",
+] as const;
 
-const meals = ["RecordHomeMeal", "RecordOutsideMeal", "SetPortion", "SetNutrition"] as const;
+const meals = ["RecordOutsideMeal", "SetPortion", "SetNutrition"] as const;
 
 const commands = [
   ...meals,
+  "RecordHomeMeal",
+  "UpsertFood",
+  "SetLeftoverExpiry",
   "SaveOrder",
   "CancelOrder",
   "ReceiveStock",
