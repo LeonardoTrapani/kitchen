@@ -41,7 +41,7 @@ class Diary extends D.Query(
   { input: date, success: S.Struct({ ...revision, ...K.Daily.fields }) },
   {
     description:
-      "My intake on day YYYY-MM-DD. kcal and grams of protein/carbs/fat. Totals cover known amounts only. unmeasured contains log ids. See entries[].dish for SetNutrition and missingLabels for gaps.",
+      "Intake and active Coach plan for day YYYY-MM-DD. Signed remaining is omitted for incomplete intake. kcal and grams of protein/carbs/fat. Totals cover known amounts only. unmeasured contains log ids. See entries[].dish for SetNutrition and missingLabels for gaps.",
   },
 ) {}
 
@@ -60,13 +60,14 @@ class GetRecipes extends D.Query(
       ),
       breakdown: S.Struct({
         ...K.Quantity.fields,
+        ...K.Match,
         nutrition: S.optionalKey(K.Nutrition),
       }).pipe(S.Array, S.optionalKey),
     }),
   },
   {
     description:
-      "Personal serving estimates from food references, independent of stock. Pass id for ingredient breakdowns and source URLs. missingLabels means incomplete. GetCookingOptions prefers actual lot labels.",
+      "Personal serving estimates from food references, independent of stock. Pass id for matched foods, ingredients and source URLs. missingLabels means incomplete. GetCookingOptions prefers actual lot labels.",
   },
 ) {}
 
@@ -103,11 +104,16 @@ class GetCookingOptions extends D.Query(
       target: S.optionalKey(K.Target),
       limit: S.optionalKey(K.Positive.check(S.isLessThanOrEqualTo(20))),
     },
-    success: S.Struct({ ...revision, choices: S.Array(K.Choice) }),
+    success: S.Struct({
+      ...revision,
+      choices: S.Array(K.Choice),
+      plan: S.optionalKey(K.Plan),
+      unmeasured: S.Array(K.Id),
+    }),
   },
   {
     description:
-      "Top 3 feasible meals first. Default equipment is oven and pan. Pass available equipment, avoided food ids, optional daily target and time. missing is a stock gap. Nutrition prefers lot labels, then references. missingLabels means incomplete.",
+      "Chef suggestions use the active Coach plan and diary automatically. remainingAfter is signed for one serving. No projection for incomplete data. missing is a stock gap. Default oven and pan. target is a fallback only without a saved plan.",
   },
 ) {}
 
@@ -232,7 +238,7 @@ export const handlers = Layer.mergeAll(
       return Effect.fn("GetCookingOptions")(function* (q) {
         const s = yield* read;
 
-        return { revision: s.revision, choices: options(s, q) };
+        return { revision: s.revision, ...options(s, q) };
       });
     }),
   ),
@@ -259,7 +265,7 @@ const commands = [
 
 export class KitchenApi extends D.Api("Kitchen", {
   model: KitchenModel,
-  commands,
+  commands: [...commands, "SetTargets"],
   queries,
   views: [],
   streams: [],
@@ -267,4 +273,6 @@ export class KitchenApi extends D.Api("Kitchen", {
 
 export const chefTools = [...commands, ...queries] as const;
 
-export const coachTools = [...meals, ...queries] as const;
+export const coachTools = ["SetTargets", ...meals, ...queries] as const;
+
+export type Tool = (typeof chefTools)[number] | (typeof coachTools)[number];

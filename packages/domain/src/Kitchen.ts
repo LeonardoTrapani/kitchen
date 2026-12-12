@@ -27,6 +27,21 @@ const replace = <A extends { readonly id: string }>(rows: ReadonlyArray<A>, item
   item,
 ];
 
+class TargetsSet extends D.Event("TargetsSet", K.TargetChange.fields) {}
+
+class SetTargets extends D.Command(
+  "SetTargets",
+  {
+    ...base,
+    input: { ...K.TargetChange.fields, expectedRevision: K.Amount },
+    events: [TargetsSet],
+  },
+  {
+    description:
+      "Coach only. Set the agreed daily kcal and grams of protein, carbs and fat from effectiveFrom (Milan date) until the next change. Null target clears it. Pass Diary revision.",
+  },
+) {}
+
 class OrderSaved extends D.Event("OrderSaved", { order: K.Order }) {}
 
 class SaveOrder extends D.Command(
@@ -65,24 +80,13 @@ class CancelOrder extends D.Command(
   { description: "Remove a cart or cancel an order without receiving any stock." },
 ) {}
 
-const adjustments = {
-  id: K.Id,
-  qty: K.Amount,
-  reason: S.Literals(["count", "others", "waste", "move", "opened"]),
-  place: S.optionalKey(K.Place),
-  expires: S.optionalKey(K.Day),
-  opened: S.optionalKey(K.Day),
-  estimated: S.optionalKey(S.Boolean),
-  nutrition: S.optionalKey(K.Nutrition),
-};
-
-class LotAdjusted extends D.Event("LotAdjusted", adjustments) {}
+class LotAdjusted extends D.Event("LotAdjusted", K.LotAdjustment) {}
 
 class AdjustLot extends D.Command(
   "AdjustLot",
   {
     ...base,
-    input: { ...adjustments, expectedRevision: K.Amount },
+    input: { ...K.LotAdjustment, expectedRevision: K.Amount },
     events: [LotAdjusted],
   },
   {
@@ -113,19 +117,11 @@ class SaveRecipe extends D.Command(
 
 class MealRecorded extends D.Event("MealRecorded", { dish: K.Dish, used: S.Array(K.Lot) }) {}
 
-const mealReply = {
-  missingLabels: K.Id.pipe(S.Array, S.optionalKey),
-  ...K.Receipt,
-  dish: K.Id,
-  remaining: K.Percent,
-  whole: S.optionalKey(K.Nutrition),
-};
-
 class RecordHomeMeal extends D.Command(
   "RecordHomeMeal",
   {
     rejects: [Conflict],
-    reply: mealReply,
+    reply: K.MealReceipt,
     input: {
       ...K.Change,
       id: K.Id,
@@ -149,7 +145,7 @@ class RecordOutsideMeal extends D.Command(
   "RecordOutsideMeal",
   {
     rejects: [Conflict],
-    reply: mealReply,
+    reply: K.MealReceipt,
     input: { ...K.Change, id: K.Id, day: K.Day, title: K.Text, nutrition: K.Nutrition },
     events: [MealRecorded],
   },
@@ -165,7 +161,7 @@ class SetNutrition extends D.Command(
   "SetNutrition",
   {
     rejects: [Conflict],
-    reply: mealReply,
+    reply: K.MealReceipt,
     input: { dish: K.Id, nutrition: K.Nutrition, expectedRevision: K.Amount },
     events: [NutritionSet],
   },
@@ -181,7 +177,7 @@ class SetPortion extends D.Command(
   "SetPortion",
   {
     rejects: [Conflict],
-    reply: mealReply,
+    reply: K.MealReceipt,
     input: { ...K.Change, dish: K.Id, log: K.Log },
     events: [PortionSet],
   },
@@ -313,6 +309,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     revision: 0,
   },
   commands: [
+    SetTargets,
     SaveOrder,
     CancelOrder,
     ReceiveStock,
@@ -326,6 +323,10 @@ export class Kitchen extends D.Aggregate("Kitchen", {
   ],
   keyOf: () => "home",
   decide: {
+    SetTargets: (s, c) =>
+      stale(s, c)
+        ? retry(s)
+        : [new TargetsSet({ effectiveFrom: c.effectiveFrom, target: c.target })],
     SaveOrder: (s, c) => {
       if (stale(s, c)) return retry(s);
 
@@ -420,6 +421,13 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     SetPortion: portion,
   },
   evolve: {
+    TargetsSet: (s, e) => ({
+      ...next(s),
+      targets: [
+        ...Arr.filter(s.targets ?? [], (t) => t.effectiveFrom !== e.effectiveFrom),
+        { effectiveFrom: e.effectiveFrom, target: e.target },
+      ],
+    }),
     OrderSaved: (s, e) => ({ ...next(s), orders: replace(s.orders, e.order) }),
     OrderClosed: (s, e) => ({
       ...next(s),
@@ -450,6 +458,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       }),
   },
   reply: {
+    SetTargets: receipt,
     SaveOrder: receipt,
     CancelOrder: receipt,
     ReceiveStock: receipt,

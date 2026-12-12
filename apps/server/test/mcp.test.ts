@@ -64,6 +64,68 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
     }),
   );
 
+  it.effect("applies only Coach's dated plan and projects Chef's dinner after today's intake", () =>
+    Effect.gen(function* () {
+      const target = { kcal: 2100, protein: 140, carbs: 240, fat: 65 };
+
+      const save = {
+        name: "Kitchen_SetTargets_send",
+        commandId: "plan-dec",
+        input: { effectiveFrom: day, target, expectedRevision: 0 },
+      };
+
+      const denied = yield* call(save);
+      expect(denied.body).toMatchObject({ error: { code: -32602 } });
+      const first = yield* call({ ...save, as: "coach" });
+      expect(first).toMatchObject(success({ reply: { revision: 1 } }));
+      const stale = yield* call({ ...save, as: "coach", commandId: "stale" });
+      expect(stale).toMatchObject(conflict);
+      const past = yield* call({ ...diary, input: { day: "2026-12-11" } });
+      expect(past.body).not.toHaveProperty("result.structuredContent.plan");
+
+      yield* call(intake);
+
+      yield* call({
+        name: "Kitchen_RecordOutsideMeal_send",
+        input: {
+          day,
+          id: "lunch",
+          title: "Lunch",
+          nutrition: { kcal: 1300, protein: 95, carbs: 145, fat: 37, source: "estimate" },
+        },
+      });
+
+      const query = {
+        name: "Kitchen_GetCookingOptions_ask",
+        input: { day, minutes: 25, limit: 1, target: { kcal: 5000, protein: 10 } },
+      };
+
+      const choices = yield* call(query);
+      expect(choices).toMatchObject(
+        success({
+          plan: { target, remaining: { kcal: 800, protein: 45, carbs: 95, fat: 28 } },
+          choices: [
+            { id: "cacio", remainingAfter: { kcal: -45.3, protein: 5.9, carbs: -31, fat: 8.57 } },
+          ],
+        }),
+      );
+
+      const retry = yield* call({ ...save, as: "coach" });
+      expect(retry).toEqual(first);
+
+      const clear = yield* call({
+        name: save.name,
+        as: "coach",
+        input: { effectiveFrom: "2026-12-15", target: null, expectedRevision: 3 },
+      });
+
+      expect(clear).toMatchObject(success({ reply: { revision: 4 } }));
+      const later = yield* call({ ...diary, input: { day: "2026-12-16" } });
+      expect(later.body).not.toHaveProperty("result.structuredContent.plan");
+      const between = yield* call({ ...diary, input: { day: "2026-12-14" } });
+      expect(between).toMatchObject(success({ plan: { target, remaining: target } }));
+    }),
+  );
   it.effect("shares one meal between agents, retries safely and keeps the remaining portion", () =>
     Effect.gen(function* () {
       yield* call(intake);
@@ -272,8 +334,11 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
         const recipe = yield* call({ name: "Kitchen_GetRecipes_ask", input: { id: "cacio" } });
         expect(recipe).toMatchObject(
           success({
-            recipes: [{ nutrition: { kcal: 861.3, protein: 39.37 } }],
-            breakdown: [{ nutrition: { kcal: 667.8 } }, { nutrition: { kcal: 193.5 } }],
+            recipes: [{ nutrition: { kcal: 869.3, protein: 36.72 } }],
+            breakdown: [
+              { nutrition: { kcal: 667.8 } },
+              { matchedAs: "Pinna Pecorino Romano DOP", nutrition: { kcal: 201.5 } },
+            ],
           }),
         );
 
@@ -297,18 +362,18 @@ it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP"
         });
 
         expect(choices).toMatchObject(
-          success({ choices: [{ id: "cacio", nutrition: { kcal: 834.3 } }] }),
+          success({ choices: [{ id: "cacio", nutrition: { kcal: 842.3 } }] }),
         );
         const cooked = yield* call(dinner);
         expect(cooked).toMatchObject(
           success({
             reply: {
-              whole: { kcal: 834.3, source: "estimate using lot data and food references" },
+              whole: { kcal: 842.3, source: "estimate using lot data and food references" },
             },
           }),
         );
         const logged = yield* call(diary);
-        expect(logged).toMatchObject(success({ totals: { kcal: 417.15 }, unmeasured: [] }));
+        expect(logged).toMatchObject(success({ totals: { kcal: 421.15 }, unmeasured: [] }));
       }),
   );
   it.effect("rejects inflated moves while allowing a fresh count", () =>

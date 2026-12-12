@@ -88,6 +88,33 @@ const rounded = (m: K.Macros) => ({
   fat: round(m.fat),
 });
 
+const difference = (target: K.Macros, spent: K.Macros) =>
+  rounded({
+    kcal: target.kcal - spent.kcal,
+    protein: target.protein - spent.protein,
+    carbs: target.carbs - spent.carbs,
+    fat: target.fat - spent.fat,
+  });
+
+const activePlan = (
+  s: K.State,
+  day: string,
+  totals: K.Macros,
+  complete: boolean,
+): Pick<typeof K.Daily.Type, "plan"> => {
+  const change = Arr.filter(s.targets ?? [], (t) => t.effectiveFrom <= day).sort((a, b) =>
+    Str.localeCompare(b.effectiveFrom, a.effectiveFrom),
+  )[0];
+
+  if (change?.target == null) return {};
+
+  const { effectiveFrom, target } = change;
+
+  const plan = { effectiveFrom, target };
+
+  return complete ? { plan: { ...plan, remaining: difference(target, totals) } } : { plan };
+};
+
 export const daily = (s: K.State, day: string) => {
   const entries = Arr.flatMap(s.meals, (d) =>
     Arr.filterMap(d.logs, (l) => {
@@ -105,18 +132,23 @@ export const daily = (s: K.State, day: string) => {
 
   const result: (typeof K.Daily.Type)["entries"] = entries;
 
+  const totals = rounded(Arr.reduce(result, zero, (total, e) => add(total, e.nutrition ?? zero)));
+
+  const unmeasured = Arr.filterMap(result, (e) =>
+    e.nutrition !== undefined && e.missingLabels === undefined
+      ? Result.failVoid
+      : Result.succeed(e.id),
+  );
+
   return {
     day,
+    totals,
+    unmeasured,
+    ...activePlan(s, day, totals, unmeasured.length === 0),
     entries: Arr.map(result, (e) =>
       e.nutrition === undefined
         ? e
         : { ...e, nutrition: { ...e.nutrition, ...rounded(e.nutrition) } },
-    ),
-    totals: rounded(Arr.reduce(result, zero, (total, e) => add(total, e.nutrition ?? zero))),
-    unmeasured: Arr.filterMap(result, (e) =>
-      e.nutrition !== undefined && e.missingLabels === undefined
-        ? Result.failVoid
-        : Result.succeed(e.id),
     ),
   };
 };
@@ -141,23 +173,31 @@ export const allocate = (s: K.State, day: string, items: ReadonlyArray<K.Quantit
 
 type Ingredient = K.Quantity & { readonly nutrition?: K.Nutrition };
 
+const referenceFor = (item: K.Quantity) =>
+  Option.getOrUndefined(Arr.findFirst(references, (r) => same(item, r)));
+
+const forQuantity = (item: K.Quantity, basis: K.Nutrition) =>
+  scale(basis, item.qty / (item.unit === "pc" ? 1 : 100));
+
 const contribution = (item: Ingredient) => {
-  const ref = Option.getOrUndefined(Arr.findFirst(references, (r) => same(item, r)));
+  const ref = referenceFor(item);
   const basis = item.nutrition ?? ref?.nutrition;
 
   if (basis === undefined) return { reference: false, ...item };
 
-  const nutrients = scale(basis, item.qty / (item.unit === "pc" ? 1 : 100));
+  const nutrients = forQuantity(item, basis);
 
   return { ...item, reference: item.nutrition === undefined, nutrition: nutrients };
 };
 
 export const breakdown = (item: K.Quantity) => {
-  const { nutrition } = contribution(item);
+  const ref = referenceFor(item);
 
-  return nutrition === undefined
-    ? item
-    : { ...item, nutrition: { ...nutrition, ...rounded(nutrition) } };
+  if (ref === undefined) return item;
+
+  const nutrition = forQuantity(item, ref.nutrition);
+
+  return { ...ref, ...item, nutrition: { ...nutrition, ...rounded(nutrition) } };
 };
 
 export const nutritionOf = (items: ReadonlyArray<Ingredient>) => {
@@ -196,6 +236,16 @@ export const subtract = (s: K.State, used: ReadonlyArray<K.Lot>) =>
     return taken < l.qty ? Result.succeed({ ...l, qty: l.qty - taken }) : Result.failVoid;
   });
 
+// A ranking point trades off 20 kcal of excess or macro gap against taste and expiry.
+const nutritionPenalty = (after: K.Macros) =>
+  (Math.max(0, -after.kcal) +
+    4 * Math.max(0, after.protein) +
+    4 * Math.max(0, -after.carbs) +
+    9 * Math.max(0, -after.fat)) /
+  20;
+
+const budgetOrder = (after?: K.Macros) => (after === undefined ? 2 : Number(after.kcal < 0));
+
 export const options = (
   s: K.State,
   q: {
@@ -210,7 +260,7 @@ export const options = (
   const today = DateTime.makeUnsafe(q.day);
   const soon = DateTime.formatIsoDateUtc(DateTime.add(today, { days: 2 }));
   const week = DateTime.formatIsoDateUtc(DateTime.subtract(today, { days: 7 }));
-  const { totals, unmeasured } = daily(s, q.day);
+  const { totals, unmeasured, plan } = daily(s, q.day);
 
   const recipes = Arr.filter(
     s.recipes,
@@ -220,7 +270,7 @@ export const options = (
       Arr.every(r.equipment ?? [], (x) => (q.equipment ?? ["pan", "oven"]).includes(x)),
   );
 
-  const ranked = Arr.map(recipes, (r) => {
+  const ranked = Arr.map(recipes, (r): typeof K.Choice.Type & { readonly score: number } => {
     const missing = shortages(s, q.day, r.ingredients);
     const used = allocate(s, q.day, r.ingredients);
 
@@ -241,16 +291,25 @@ export const options = (
       ...missing,
     ]);
 
-    const fit =
-      q.target !== undefined &&
-      unmeasured.length === 0 &&
-      estimate.missingLabels === undefined &&
-      estimate.nutrition !== undefined
-        ? Number(estimate.nutrition.kcal + totals.kcal <= q.target.kcal) +
-          Number(estimate.nutrition.protein + totals.protein >= q.target.protein)
-        : 0;
+    const known =
+      estimate.missingLabels === undefined && unmeasured.length === 0
+        ? estimate.nutrition
+        : undefined;
 
-    return {
+    const after =
+      plan?.remaining !== undefined && known !== undefined
+        ? difference(plan.remaining, known)
+        : undefined;
+
+    const fit =
+      after !== undefined
+        ? -nutritionPenalty(after)
+        : plan === undefined && q.target !== undefined && known !== undefined
+          ? Number(known.kcal + totals.kcal <= q.target.kcal) +
+            Number(known.protein + totals.protein >= q.target.protein)
+          : 0;
+
+    const choice = {
       id: r.id,
       title: r.title,
       minutes: r.minutes,
@@ -262,11 +321,15 @@ export const options = (
       ...estimate,
       score: r.rating + 3 * urgent.length - 2 * Number(recent) + fit,
     };
+
+    return after === undefined ? choice : { ...choice, remainingAfter: after };
   });
 
-  return Arr.take(
+  const choices = Arr.take(
     ranked.sort(
       (a, b) =>
+        Number(a.missing.length > 0) - Number(b.missing.length > 0) ||
+        budgetOrder(a.remainingAfter) - budgetOrder(b.remainingAfter) ||
         a.missing.length - b.missing.length ||
         a.check.length - b.check.length ||
         b.score - a.score ||
@@ -274,4 +337,6 @@ export const options = (
     ),
     q.limit ?? 3,
   );
+
+  return plan === undefined ? { choices, unmeasured } : { choices, unmeasured, plan };
 };

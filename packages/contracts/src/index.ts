@@ -104,6 +104,36 @@ export const Dish = S.Struct({
 
 export type Dish = typeof Dish.Type;
 
+const DailyTarget = S.Struct({
+  kcal: Positive,
+  protein: Positive,
+  carbs: Amount,
+  fat: Amount,
+});
+
+export const TargetChange = S.Struct({
+  effectiveFrom: Day,
+  target: S.NullOr(DailyTarget),
+});
+
+const BalanceMacros = S.Struct({
+  kcal: S.Finite,
+  protein: S.Finite,
+  carbs: S.Finite,
+  fat: S.Finite,
+});
+
+export const Plan = S.Struct({
+  effectiveFrom: Day,
+  target: DailyTarget,
+  remaining: S.optionalKey(BalanceMacros),
+});
+
+export const Match = {
+  matchedAs: S.optionalKey(Text),
+  gramsPerPiece: S.optionalKey(Positive),
+};
+
 export const State = S.Struct({
   lots: S.Array(Lot),
   orders: S.Array(Order),
@@ -111,6 +141,7 @@ export const State = S.Struct({
   seenLots: S.Array(Id),
   recipes: S.Array(Recipe),
   meals: S.Array(Dish),
+  targets: TargetChange.pipe(S.Array, S.optionalKey),
   revision: S.Int,
 });
 
@@ -128,6 +159,7 @@ export const Shortage = S.Struct({
 export const Target = S.Struct({ kcal: Positive, protein: Positive });
 
 export const Choice = S.Struct({
+  remainingAfter: S.optionalKey(BalanceMacros),
   id: Id,
   title: Text,
   minutes: Positive,
@@ -141,6 +173,7 @@ export const Choice = S.Struct({
 });
 
 export const Daily = S.Struct({
+  plan: S.optionalKey(Plan),
   day: Day,
   totals: Macros,
   unmeasured: S.Array(Id),
@@ -168,3 +201,22 @@ export const Balance = S.Struct({
 export const Receipt = { revision: S.Int };
 
 export const Change = { expectedRevision: S.optionalKey(S.Int.check(S.isGreaterThanOrEqualTo(0))) };
+
+export const LotAdjustment = {
+  id: Id,
+  qty: Amount,
+  reason: S.Literals(["count", "others", "waste", "move", "opened"]),
+  place: S.optionalKey(Place),
+  expires: S.optionalKey(Day),
+  opened: S.optionalKey(Day),
+  estimated: S.optionalKey(S.Boolean),
+  nutrition: S.optionalKey(Nutrition),
+};
+
+export const MealReceipt = {
+  missingLabels: Id.pipe(S.Array, S.optionalKey),
+  ...Receipt,
+  dish: Id,
+  remaining: Percent,
+  whole: S.optionalKey(Nutrition),
+};

@@ -1,6 +1,6 @@
 import * as Mac from "effect/crypto/Mac";
 import * as DomainAi from "@alchemy.run/domain/Ai";
-import { KitchenApi, chefTools, coachTools } from "@kitchen/domain";
+import { KitchenApi, chefTools, coachTools, type Tool } from "@kitchen/domain";
 import { McpProtocol, McpServer } from "effect/ai";
 import * as Layer from "effect/Layer";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
@@ -10,7 +10,7 @@ import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Config from "effect/Config";
 
-const endpoint = (path: "/mcp" | "/coach", expose: ReadonlyArray<(typeof chefTools)[number]>) =>
+const endpoint = (path: "/mcp" | "/coach", expose: ReadonlyArray<Tool>) =>
   DomainAi.toMcp(KitchenApi, { expose }).pipe(
     Layer.provide(
       McpServer.layerHttpRequestScoped({

@@ -19,6 +19,8 @@ const reference = S.Struct({
   food: K.Id,
   unit: K.Quantity.fields.unit,
   nutrition: K.Nutrition,
+  matchedAs: K.Text,
+  gramsPerPiece: S.optionalKey(K.Positive),
 });
 
 S.asserts(S.Array(reference), foods);

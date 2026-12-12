@@ -4,7 +4,7 @@ import { assert, expect } from "vite-plus/test";
 import * as S from "effect/Schema";
 import * as K from "@kitchen/contracts";
 import { starter, additions, references } from "../src/starter.ts";
-import { allocate, shortages, nutritionOf } from "../src/planning.ts";
+import { allocate, shortages, nutritionOf, options } from "../src/planning.ts";
 
 const milk = { food: "latte", unit: "ml", qty: 500 } as const;
 
@@ -75,4 +75,80 @@ it("checks reference coverage and calorie consistency for every catalog serving"
 
     expect(Math.abs(nutrition.kcal - energy), recipe.id).toBeLessThan(nutrition.kcal * 0.05);
   }
+});
+
+it("ranks cookable meals by the remaining macros and withholds projections on incomplete days", () => {
+  const target = { kcal: 1000, protein: 40, carbs: 140, fat: 20 };
+
+  const recipes = Arr.filter(starter, (r) => r.id === "cacio" || r.id === "frittata");
+
+  const kitchen: K.State = {
+    ...state,
+    recipes,
+    lots: Arr.flatMap(recipes, (r) =>
+      Arr.map(r.ingredients, (i) => ({ ...lot, ...i, id: i.food })),
+    ),
+    targets: [{ effectiveFrom: day, target }],
+  };
+
+  const first = options(kitchen, { day, minutes: 40 });
+  expect(first.choices[0]?.id).toBe("cacio");
+
+  const lowCarbs = options(
+    {
+      ...kitchen,
+      targets: [{ effectiveFrom: day, target: { ...target, carbs: 40 } }],
+    },
+    { day, minutes: 40 },
+  );
+
+  expect(lowCarbs.choices[0]?.id).toBe("frittata");
+
+  const partial = options(
+    {
+      ...kitchen,
+      meals: [
+        {
+          id: "snack",
+          day,
+          title: "Snack",
+          external: false,
+          ingredients: [],
+          missingLabels: ["mystery"],
+          logs: [{ day, id: "snack", percent: 100, by: "me" }],
+        },
+      ],
+    },
+    { day, minutes: 40 },
+  );
+
+  expect(partial.unmeasured).toEqual(["snack"]);
+  expect(partial.plan?.target).toEqual(target);
+  expect(partial.plan?.remaining).toBeUndefined();
+  expect(partial.choices[0]?.remainingAfter).toBeUndefined();
+});
+
+it("prefers an expiring lot over a half-gram protein improvement within the calorie budget", () => {
+  const target = { kcal: 500, protein: 30, carbs: 60, fat: 20 };
+
+  const nutrition = { kcal: 300, protein: 25, carbs: 30, fat: 9, source: "label" };
+
+  const lots = [
+    { ...lot, id: "later", food: "later", nutrition: { ...nutrition, protein: 25.5 }, qty: 100 },
+    { ...lot, id: "soon", food: "soon", nutrition, qty: 100, expires: "2026-12-13" },
+  ];
+
+  const recipes = Arr.map(lots, ({ id, food, unit, qty }) => ({
+    id,
+    title: food,
+    minutes: 10,
+    rating: 7,
+    source: "https://ricette.giallozafferano.it/Frittata-di-patate.html",
+    ingredients: [{ food, unit, qty }] as const,
+  }));
+
+  const kitchen = { ...state, lots, recipes, targets: [{ effectiveFrom: day, target }] };
+
+  const ranked = options(kitchen, { day, minutes: 10 });
+  expect(ranked.choices[0]).toMatchObject({ id: "soon", urgent: ["soon"] });
 });

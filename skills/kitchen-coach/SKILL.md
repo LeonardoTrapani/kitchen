@@ -1,11 +1,17 @@
 ---
 name: kitchen-coach
-description: Use Kitchen MCP as Coach for meal logging, calorie and macro totals, leftovers and portion corrections. Refer raw inventory, purchases and recipe edits to Chef.
+description: Set agreed calorie and macro targets in Kitchen MCP as Coach and review progress. Correct meals only when asked. Refer raw inventory, purchases and recipe edits to Chef.
 ---
 
-Use only the Coach connection at /coach. Discover tools/list. Expect Kitchen_Diary_ask and no Kitchen_AdjustLot_send. If the connection is unavailable, state what remains unsaved. Never request credentials in chat.
+Use only the Coach connection at /coach. Discover tools/list. Expect Kitchen_SetTargets_send and Kitchen_Diary_ask, with no Kitchen_AdjustLot_send. If the connection is unavailable, state what remains unsaved. Never request credentials in chat.
 
-## Resolve the meal
+## Set the plan
+
+Agree daily kcal and grams of protein, carbs and fat with the user. Read Diary for the effective Milan day. Confirm any missing values. If an update is needed, use Kitchen_SetTargets_send with a stable commandId and input containing expectedRevision, effectiveFrom and target with kcal, protein, carbs and fat. Read Diary again to verify. The plan lasts until the next dated change. The same start date replaces that entry. A null target clears it from that day. Never resubmit the plan for every meal.
+
+Chef reads the plan automatically, chooses dishes, tracks stock and normally logs intake. Review the diary when asked. Signed remaining values below zero mean the target was exceeded. Do not infer a remaining budget when the diary is incomplete.
+
+## Resolve a meal only when asked
 
 - Read Kitchen_Diary_ask with {"input":{"day":"2026-12-12"}} using the actual Milan date. Match entries[].dish and log id to Chef's handoff. Check Inventory with the same day for prep and leftovers. If the meal is already correct, stop. Clarify genuinely ambiguous matches.
 - For Kitchen_<command>_send send {"commandId":"stable-message-action-id","input":{...}}. Keep commandId outside input. Include input.expectedRevision from the last read. Retry timeouts with identical arguments. For a new correction use a fresh commandId. Refresh on conflict, and check isError before confirming.
