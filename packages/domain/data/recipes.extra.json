@@ -1,0 +1,392 @@
+[
+  {
+    "id": "aglio-olio",
+    "title": "Spaghetti aglio, olio e peperoncino",
+    "source": "https://ricette.giallozafferano.it/Spaghetti-aglio-olio-e-peperoncino.html",
+    "minutes": 15,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "spaghetti",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "olio",
+        "qty": 18,
+        "unit": "g"
+      },
+      {
+        "food": "peperoncino",
+        "qty": 4,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "arrabbiata",
+    "title": "Penne all’arrabbiata",
+    "source": "https://ricette.giallozafferano.it/Penne-all-Arrabbiata.html",
+    "minutes": 30,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "penne",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "pelati",
+        "qty": 210,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "olio",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": "peperoncino",
+        "qty": 4,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "salsiccia",
+    "title": "Penne con salsiccia",
+    "source": "https://ricette.giallozafferano.it/Pasta-con-salsiccia.html",
+    "minutes": 30,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "penne",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "salsiccia",
+        "qty": 125,
+        "unit": "g"
+      },
+      {
+        "food": "pomodorini",
+        "qty": 70,
+        "unit": "g"
+      },
+      {
+        "food": "cipolla",
+        "qty": 20,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "vino-bianco",
+        "qty": 25,
+        "unit": "g"
+      },
+      {
+        "food": "pecorino",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 5,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "zucca-salsiccia",
+    "title": "Rigatoni con zucca e salsiccia",
+    "source": "https://ricette.giallozafferano.it/Pasta-zucca-e-salsiccia.html",
+    "minutes": 45,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "rigatoni",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "zucca",
+        "qty": 200,
+        "unit": "g"
+      },
+      {
+        "food": "salsiccia",
+        "qty": 100,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 10,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "zucca-guanciale",
+    "title": "Penne con crema di zucca e guanciale",
+    "source": "https://ricette.giallozafferano.it/Pasta-con-crema-di-zucca-e-guanciale.html",
+    "minutes": 45,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "penne",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "zucca",
+        "qty": 200,
+        "unit": "g"
+      },
+      {
+        "food": "guanciale",
+        "qty": 50,
+        "unit": "g"
+      },
+      {
+        "food": "parmigiano",
+        "qty": 20,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 5,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "gamberi",
+    "title": "Pasta al pesto e gamberi",
+    "source": "https://ricette.giallozafferano.it/Pasta-al-pesto-e-gamberi.html",
+    "minutes": 25,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "linguine",
+        "qty": 180,
+        "unit": "g"
+      },
+      {
+        "food": "gamberi",
+        "qty": 120,
+        "unit": "g"
+      },
+      {
+        "food": "pesto",
+        "qty": 50,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "olio",
+        "qty": 8,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "curry",
+    "title": "Straccetti di pollo al curry con riso",
+    "source": "https://ricette.giallozafferano.it/Straccetti-di-pollo-al-curry.html",
+    "minutes": 40,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "pollo",
+        "qty": 200,
+        "unit": "g"
+      },
+      {
+        "food": "curry",
+        "qty": 2,
+        "unit": "g"
+      },
+      {
+        "food": "paprika",
+        "qty": 1,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "brodo",
+        "qty": 40,
+        "unit": "g"
+      },
+      {
+        "food": "panna",
+        "qty": 60,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": "riso",
+        "qty": 80,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "polpette",
+    "title": "Polpette al sugo",
+    "source": "https://ricette.giallozafferano.it/Polpette-al-sugo.html",
+    "minutes": 45,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "macinato",
+        "qty": 110,
+        "unit": "g"
+      },
+      {
+        "food": "salsiccia",
+        "qty": 80,
+        "unit": "g"
+      },
+      {
+        "food": "pane",
+        "qty": 15,
+        "unit": "g"
+      },
+      {
+        "food": "parmigiano",
+        "qty": 12,
+        "unit": "g"
+      },
+      {
+        "food": "uova",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "passata",
+        "qty": 175,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 10,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "risotto-zucca",
+    "title": "Risotto con zucca e salsiccia",
+    "source": "https://ricette.giallozafferano.it/Risotto-con-zucca-e-salsiccia.html",
+    "minutes": 45,
+    "rating": 7,
+    "equipment": ["pan"],
+    "ingredients": [
+      {
+        "food": "riso-carnaroli",
+        "qty": 100,
+        "unit": "g"
+      },
+      {
+        "food": "zucca",
+        "qty": 150,
+        "unit": "g"
+      },
+      {
+        "food": "salsiccia",
+        "qty": 75,
+        "unit": "g"
+      },
+      {
+        "food": "vino-bianco",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": "burro",
+        "qty": 12,
+        "unit": "g"
+      },
+      {
+        "food": "parmigiano",
+        "qty": 10,
+        "unit": "g"
+      },
+      {
+        "food": "olio",
+        "qty": 5,
+        "unit": "g"
+      },
+      {
+        "food": "brodo",
+        "qty": 350,
+        "unit": "g"
+      }
+    ]
+  },
+  {
+    "id": "arista",
+    "title": "Arista al forno con patate",
+    "source": "https://ricette.giallozafferano.it/Arista-di-maiale-arrosto.html",
+    "minutes": 90,
+    "rating": 7,
+    "equipment": ["oven"],
+    "ingredients": [
+      {
+        "food": "arista",
+        "qty": 220,
+        "unit": "g"
+      },
+      {
+        "food": "patate",
+        "qty": 200,
+        "unit": "g"
+      },
+      {
+        "food": "aglio",
+        "qty": 1,
+        "unit": "pc"
+      },
+      {
+        "food": "olio",
+        "qty": 10,
+        "unit": "g"
+      }
+    ]
+  }
+]

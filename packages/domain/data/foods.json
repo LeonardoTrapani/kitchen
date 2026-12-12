@@ -1,0 +1,496 @@
+[
+  {
+    "food": "aglio",
+    "unit": "pc",
+    "nutrition": {
+      "kcal": 4.47,
+      "protein": 0.1908,
+      "carbs": 0.9918,
+      "fat": 0.015,
+      "source": "https://fdc.nal.usda.gov/food-details/169230/nutrients"
+    },
+    "matchedAs": "Garlic, raw",
+    "gramsPerPiece": 3
+  },
+  {
+    "food": "arista",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 166.0,
+      "protein": 21.34,
+      "carbs": 0.0,
+      "fat": 8.33,
+      "source": "https://fdc.nal.usda.gov/food-details/168314/nutrients"
+    },
+    "matchedAs": "Pork, fresh, loin, top loin (roasts), boneless, separable lean and fat, raw"
+  },
+  {
+    "food": "avena",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 379.0,
+      "protein": 13.15,
+      "carbs": 67.7,
+      "fat": 6.52,
+      "source": "https://fdc.nal.usda.gov/food-details/173904/nutrients"
+    },
+    "matchedAs": "Cereals, oats, regular and quick, not fortified, dry"
+  },
+  {
+    "food": "brodo",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 5.0,
+      "protein": 0.24,
+      "carbs": 0.93,
+      "fat": 0.07,
+      "source": "https://fdc.nal.usda.gov/food-details/171583/nutrients"
+    },
+    "matchedAs": "Soup, vegetable broth, ready to serve"
+  },
+  {
+    "food": "burro",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 717.0,
+      "protein": 0.85,
+      "carbs": 0.06,
+      "fat": 81.11,
+      "source": "https://fdc.nal.usda.gov/food-details/173430/nutrients"
+    },
+    "matchedAs": "Butter, without salt"
+  },
+  {
+    "food": "carota",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 41.0,
+      "protein": 0.93,
+      "carbs": 9.58,
+      "fat": 0.24,
+      "source": "https://fdc.nal.usda.gov/food-details/170393/nutrients"
+    },
+    "matchedAs": "Carrots, raw"
+  },
+  {
+    "food": "cipolla",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein": 1.1,
+      "carbs": 9.34,
+      "fat": 0.1,
+      "source": "https://fdc.nal.usda.gov/food-details/170000/nutrients"
+    },
+    "matchedAs": "Onions, raw"
+  },
+  {
+    "food": "concentrato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 82.0,
+      "protein": 4.32,
+      "carbs": 18.91,
+      "fat": 0.47,
+      "source": "https://fdc.nal.usda.gov/food-details/170459/nutrients"
+    },
+    "matchedAs": "Tomato products, canned, paste, without salt added (Includes foods for USDA's Food Distribution Program)"
+  },
+  {
+    "food": "curry",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 325.0,
+      "protein": 14.29,
+      "carbs": 55.83,
+      "fat": 14.01,
+      "source": "https://fdc.nal.usda.gov/food-details/170924/nutrients"
+    },
+    "matchedAs": "Spices, curry powder"
+  },
+  {
+    "food": "gamberi",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 71.0,
+      "protein": 13.61,
+      "carbs": 0.91,
+      "fat": 1.01,
+      "source": "https://fdc.nal.usda.gov/food-details/174210/nutrients"
+    },
+    "matchedAs": "Crustaceans, shrimp, mixed species, raw (may contain additives to retain moisture)"
+  },
+  {
+    "food": "gnocchi",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 157.0,
+      "protein": 3.2,
+      "carbs": 34.0,
+      "fat": 0.5,
+      "source": "https://shop.giovannirana.it/prodotto/gnocchi-con-patate-confezione-da-1-kg"
+    },
+    "matchedAs": "Rana Gnocchi con patate"
+  },
+  {
+    "food": "guanciale",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 574.0,
+      "protein": 11.0,
+      "carbs": 0.6,
+      "fat": 59.0,
+      "source": "https://www.carnegenuina.it/products/guanciale-stagionato"
+    },
+    "matchedAs": "Carne Genuina Guanciale stagionato"
+  },
+  {
+    "food": "linguine",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    },
+    "matchedAs": "Pasta, dry, unenriched"
+  },
+  {
+    "food": "macinato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 215.0,
+      "protein": 18.59,
+      "carbs": 0.0,
+      "fat": 15.0,
+      "source": "https://fdc.nal.usda.gov/food-details/171796/nutrients"
+    },
+    "matchedAs": "Beef, ground, 85% lean meat / 15% fat, raw (Includes foods for USDA's Food Distribution Program)"
+  },
+  {
+    "food": "mozzarella",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 299.0,
+      "protein": 22.17,
+      "carbs": 2.4,
+      "fat": 22.14,
+      "source": "https://fdc.nal.usda.gov/food-details/170845/nutrients"
+    },
+    "matchedAs": "Cheese, mozzarella, whole milk"
+  },
+  {
+    "food": "olio",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 884.0,
+      "protein": 0.0,
+      "carbs": 0.0,
+      "fat": 100.0,
+      "source": "https://fdc.nal.usda.gov/food-details/171413/nutrients"
+    },
+    "matchedAs": "Oil, olive, salad or cooking"
+  },
+  {
+    "food": "pancetta",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 354,
+      "protein": 16,
+      "carbs": 0.5,
+      "fat": 32,
+      "source": "https://www.rovagnati.it/it/prodotti/dadini/4788/dadini-di-pancetta-dolce"
+    },
+    "matchedAs": "Rovagnati Pancetta dolce"
+  },
+  {
+    "food": "pane",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 266.0,
+      "protein": 8.85,
+      "carbs": 49.42,
+      "fat": 3.33,
+      "source": "https://fdc.nal.usda.gov/food-details/174924/nutrients"
+    },
+    "matchedAs": "Bread, white, commercially prepared (includes soft bread crumbs)"
+  },
+  {
+    "food": "pangrattato",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 395.0,
+      "protein": 13.35,
+      "carbs": 71.98,
+      "fat": 5.3,
+      "source": "https://fdc.nal.usda.gov/food-details/174928/nutrients"
+    },
+    "matchedAs": "Bread, crumbs, dry, grated, plain"
+  },
+  {
+    "food": "panna",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 340.0,
+      "protein": 2.84,
+      "carbs": 2.84,
+      "fat": 36.08,
+      "source": "https://fdc.nal.usda.gov/food-details/170859/nutrients"
+    },
+    "matchedAs": "Cream, fluid, heavy whipping"
+  },
+  {
+    "food": "paprika",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 282.0,
+      "protein": 14.14,
+      "carbs": 53.99,
+      "fat": 12.89,
+      "source": "https://fdc.nal.usda.gov/food-details/171329/nutrients"
+    },
+    "matchedAs": "Spices, paprika"
+  },
+  {
+    "food": "parmigiano",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 392.0,
+      "protein": 35.75,
+      "carbs": 3.22,
+      "fat": 25.0,
+      "source": "https://fdc.nal.usda.gov/food-details/170848/nutrients"
+    },
+    "matchedAs": "Cheese, parmesan, hard"
+  },
+  {
+    "food": "passata",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 38.0,
+      "protein": 1.65,
+      "carbs": 8.98,
+      "fat": 0.21,
+      "source": "https://fdc.nal.usda.gov/food-details/170460/nutrients"
+    },
+    "matchedAs": "Tomato products, canned, puree, without salt added"
+  },
+  {
+    "food": "patate",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 77.0,
+      "protein": 2.05,
+      "carbs": 17.49,
+      "fat": 0.09,
+      "source": "https://fdc.nal.usda.gov/food-details/170026/nutrients"
+    },
+    "matchedAs": "Potatoes, flesh and skin, raw"
+  },
+  {
+    "food": "pecorino",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 403,
+      "protein": 26.5,
+      "carbs": 0.001,
+      "fat": 33,
+      "source": "https://www.pinnaformaggi.it/it/prodotti/pecorino-romano-dop/"
+    },
+    "matchedAs": "Pinna Pecorino Romano DOP"
+  },
+  {
+    "food": "pelati",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 16.0,
+      "protein": 0.79,
+      "carbs": 3.47,
+      "fat": 0.25,
+      "source": "https://fdc.nal.usda.gov/food-details/170051/nutrients"
+    },
+    "matchedAs": "Tomatoes, red, ripe, canned, packed in tomato juice"
+  },
+  {
+    "food": "penne",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    },
+    "matchedAs": "Pasta, dry, unenriched"
+  },
+  {
+    "food": "peperoncino",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 40.0,
+      "protein": 1.87,
+      "carbs": 8.81,
+      "fat": 0.44,
+      "source": "https://fdc.nal.usda.gov/food-details/170106/nutrients"
+    },
+    "matchedAs": "Peppers, hot chili, red, raw"
+  },
+  {
+    "food": "pesto",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 418.0,
+      "protein": 9.83,
+      "carbs": 10.09,
+      "fat": 37.6,
+      "source": "https://fdc.nal.usda.gov/food-details/171579/nutrients"
+    },
+    "matchedAs": "Sauce, pesto, ready-to-serve, refrigerated"
+  },
+  {
+    "food": "pollo",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 120.0,
+      "protein": 22.5,
+      "carbs": 0.0,
+      "fat": 2.62,
+      "source": "https://fdc.nal.usda.gov/food-details/171077/nutrients"
+    },
+    "matchedAs": "Chicken, broiler or fryers, breast, skinless, boneless, meat only, raw"
+  },
+  {
+    "food": "pomodorini",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 18.0,
+      "protein": 0.88,
+      "carbs": 3.89,
+      "fat": 0.2,
+      "source": "https://fdc.nal.usda.gov/food-details/170457/nutrients"
+    },
+    "matchedAs": "Tomatoes, red, ripe, raw, year round average"
+  },
+  {
+    "food": "rigatoni",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    },
+    "matchedAs": "Pasta, dry, unenriched"
+  },
+  {
+    "food": "riso",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 365.0,
+      "protein": 7.13,
+      "carbs": 79.95,
+      "fat": 0.66,
+      "source": "https://fdc.nal.usda.gov/food-details/169756/nutrients"
+    },
+    "matchedAs": "Rice, white, long-grain, regular, raw, unenriched"
+  },
+  {
+    "food": "riso-carnaroli",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 350,
+      "protein": 7.4,
+      "carbs": 78,
+      "fat": 0.6,
+      "source": "https://www.coop.it/il-prodotto-coop/coop/pasta-riso-e-farina/alimentari-confezionati/riso/riso-carnaroli-1-kg"
+    },
+    "matchedAs": "Coop Riso Carnaroli"
+  },
+  {
+    "food": "salsiccia",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 290.0,
+      "protein": 13.9,
+      "carbs": 2.97,
+      "fat": 24.26,
+      "source": "https://fdc.nal.usda.gov/food-details/171631/nutrients"
+    },
+    "matchedAs": "Sausage, Italian, pork, mild, raw"
+  },
+  {
+    "food": "scamorza",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 303,
+      "protein": 21,
+      "carbs": 1.6,
+      "fat": 24,
+      "source": "https://caseificiodelcigno.it/it/prodotti/scamorza-bianca"
+    },
+    "matchedAs": "Caseificio del Cigno Scamorza bianca"
+  },
+  {
+    "food": "spaghetti",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 371.0,
+      "protein": 13.04,
+      "carbs": 74.67,
+      "fat": 1.51,
+      "source": "https://fdc.nal.usda.gov/food-details/168927/nutrients"
+    },
+    "matchedAs": "Pasta, dry, unenriched"
+  },
+  {
+    "food": "tonno",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 198.0,
+      "protein": 29.13,
+      "carbs": 0.0,
+      "fat": 8.21,
+      "source": "https://fdc.nal.usda.gov/food-details/173708/nutrients"
+    },
+    "matchedAs": "Fish, tuna, light, canned in oil, drained solids"
+  },
+  {
+    "food": "uova",
+    "unit": "pc",
+    "nutrition": {
+      "kcal": 71.5,
+      "protein": 6.28,
+      "carbs": 0.36,
+      "fat": 4.755,
+      "source": "https://fdc.nal.usda.gov/food-details/171287/nutrients"
+    },
+    "matchedAs": "Egg, whole, raw, fresh",
+    "gramsPerPiece": 50
+  },
+  {
+    "food": "vino-bianco",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 82.0,
+      "protein": 0.07,
+      "carbs": 2.6,
+      "fat": 0.0,
+      "source": "https://fdc.nal.usda.gov/food-details/174837/nutrients"
+    },
+    "matchedAs": "Alcoholic beverage, wine, table, white"
+  },
+  {
+    "food": "zucca",
+    "unit": "g",
+    "nutrition": {
+      "kcal": 45.0,
+      "protein": 1.0,
+      "carbs": 11.69,
+      "fat": 0.1,
+      "source": "https://fdc.nal.usda.gov/food-details/169295/nutrients"
+    },
+    "matchedAs": "Squash, winter, butternut, raw"
+  }
+]

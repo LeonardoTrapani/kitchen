@@ -1,0 +1,27 @@
+node_modules
+dist
+# The vendored Jev fork ships its build.
+!tools/oxlint/oxlint-plugin-jev/dist
+*.local
+*.tsbuildinfo
+*.log
+
+# dotenv files
+.env
+.env.*
+!.env.example
+
+# Alchemy local output
+.alchemy/
+
+# Lint caches (Jev answers, diff rules)
+node_modules/.cache/
+
+.DS_Store
+.idea
+.vscode/*
+!.vscode/settings.json
+!.vscode/extensions.json
+
+# Agent worktrees
+.claude/worktrees/

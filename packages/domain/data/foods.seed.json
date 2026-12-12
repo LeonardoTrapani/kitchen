@@ -1,0 +1,1157 @@
+[
+  {
+    "food": "acciughe",
+    "matchedAs": "Acciuga o alice, sott'olio",
+    "per100g": {
+      "kcal": 206,
+      "protein": 25.9,
+      "carbs": 0.2,
+      "fat": 11.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/120020"
+    }
+  },
+  {
+    "food": "acqua",
+    "matchedAs": "Beverages, water, tap, drinking",
+    "per100g": {
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "source": "https://fdc.nal.usda.gov/food-details/173647/nutrients"
+    }
+  },
+  {
+    "food": "aglio",
+    "matchedAs": "Aglio",
+    "per100g": {
+      "kcal": 53,
+      "protein": 8.4,
+      "carbs": 1,
+      "fat": 0.8,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005000"
+    }
+  },
+  {
+    "food": "ali-pollo",
+    "matchedAs": "Pollo, ala, con pelle, crudo",
+    "per100g": {
+      "kcal": 196,
+      "protein": 16.7,
+      "carbs": 0,
+      "fat": 14.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/106270"
+    }
+  },
+  {
+    "food": "alloro",
+    "matchedAs": "Spices, bay leaf",
+    "per100g": {
+      "kcal": 313,
+      "protein": 7.61,
+      "carbs": 74.97,
+      "fat": 8.36,
+      "source": "https://fdc.nal.usda.gov/food-details/170917/nutrients"
+    }
+  },
+  {
+    "food": "arancia",
+    "matchedAs": "Arance, fresche",
+    "per100g": {
+      "kcal": 37,
+      "protein": 0.7,
+      "carbs": 7.8,
+      "fat": 0.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/008000"
+    }
+  },
+  {
+    "food": "avocado",
+    "matchedAs": "Avocado, fresco",
+    "per100g": {
+      "kcal": 238,
+      "protein": 4.4,
+      "carbs": 1.8,
+      "fat": 23,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/007490"
+    }
+  },
+  {
+    "food": "basilico",
+    "matchedAs": "Basilico, fresco",
+    "per100g": {
+      "kcal": 42,
+      "protein": 3.1,
+      "carbs": 5.2,
+      "fat": 0.8,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006800"
+    }
+  },
+  {
+    "food": "besciamella",
+    "matchedAs": "Sauce, homemade, white, medium",
+    "per100g": {
+      "kcal": 147,
+      "protein": 3.84,
+      "carbs": 9.17,
+      "fat": 10.63,
+      "source": "https://fdc.nal.usda.gov/food-details/174525/nutrients"
+    }
+  },
+  {
+    "food": "brandy",
+    "matchedAs": "Bevanda alcolica, Brandy (traces counted as 0)",
+    "per100g": {
+      "kcal": 230,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/408010"
+    }
+  },
+  {
+    "food": "brodo-carne",
+    "matchedAs": "Soup, beef broth or bouillon canned, ready-to-serve",
+    "per100g": {
+      "kcal": 7,
+      "protein": 1.14,
+      "carbs": 0.04,
+      "fat": 0.22,
+      "source": "https://fdc.nal.usda.gov/food-details/171538/nutrients"
+    }
+  },
+  {
+    "food": "bucatini",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "cetriolini",
+    "matchedAs": "Pickles, cucumber, dill or kosher dill",
+    "per100g": {
+      "kcal": 12,
+      "protein": 0.5,
+      "carbs": 2.41,
+      "fat": 0.3,
+      "source": "https://fdc.nal.usda.gov/food-details/168558/nutrients"
+    }
+  },
+  {
+    "food": "champignon",
+    "matchedAs": "Funghi coltivati, prataioli, crudi",
+    "per100g": {
+      "kcal": 24,
+      "protein": 3.7,
+      "carbs": 0.8,
+      "fat": 0.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006000"
+    }
+  },
+  {
+    "food": "cheddar",
+    "matchedAs": "Cheddar",
+    "per100g": {
+      "kcal": 388,
+      "protein": 26.7,
+      "carbs": 0.5,
+      "fat": 31,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/160880"
+    }
+  },
+  {
+    "food": "cipolla-rossa",
+    "matchedAs": "Proxy for cipolla-rossa: Cipolle, crude",
+    "per100g": {
+      "kcal": 28,
+      "protein": 1,
+      "carbs": 5.7,
+      "fat": 0.1,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005300"
+    }
+  },
+  {
+    "food": "cipollotto",
+    "matchedAs": "Onions, spring or scallions (includes tops and bulb), raw",
+    "per100g": {
+      "kcal": 32,
+      "protein": 1.83,
+      "carbs": 7.34,
+      "fat": 0.19,
+      "source": "https://fdc.nal.usda.gov/food-details/170005/nutrients"
+    }
+  },
+  {
+    "food": "dado",
+    "matchedAs": "Dadi da brodo",
+    "per100g": {
+      "kcal": 250,
+      "protein": 15.7,
+      "carbs": 5,
+      "fat": 18.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/503010"
+    }
+  },
+  {
+    "food": "datterini",
+    "matchedAs": "Proxy for datterini: Pomodorini ciliegino, freschi",
+    "per100g": {
+      "kcal": 37,
+      "protein": 1.1,
+      "carbs": 7.2,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006650"
+    }
+  },
+  {
+    "food": "edam",
+    "matchedAs": "Edam",
+    "per100g": {
+      "kcal": 326,
+      "protein": 25.5,
+      "carbs": 1.4,
+      "fat": 24.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/161600"
+    }
+  },
+  {
+    "food": "emmental",
+    "matchedAs": "Emmenthal",
+    "per100g": {
+      "kcal": 403,
+      "protein": 28.5,
+      "carbs": 3.6,
+      "fat": 30.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/161610"
+    }
+  },
+  {
+    "food": "farina-00",
+    "matchedAs": "Farina di frumento, tipo 00",
+    "per100g": {
+      "kcal": 323,
+      "protein": 11,
+      "carbs": 71.6,
+      "fat": 0.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000220"
+    }
+  },
+  {
+    "food": "feta",
+    "matchedAs": "Feta",
+    "per100g": {
+      "kcal": 250,
+      "protein": 15.6,
+      "carbs": 1.5,
+      "fat": 20.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/162000"
+    }
+  },
+  {
+    "food": "fontina",
+    "matchedAs": "Fontina",
+    "per100g": {
+      "kcal": 361,
+      "protein": 24.5,
+      "carbs": 0.8,
+      "fat": 28.9,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/162020"
+    }
+  },
+  {
+    "food": "formaggio-spalmabile",
+    "matchedAs": "Formaggio cremoso spalmabile (traces counted as 0)",
+    "per100g": {
+      "kcal": 313,
+      "protein": 8.6,
+      "carbs": 0,
+      "fat": 31,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/162050"
+    }
+  },
+  {
+    "food": "funghi-champignon",
+    "matchedAs": "Funghi coltivati, prataioli, crudi",
+    "per100g": {
+      "kcal": 24,
+      "protein": 3.7,
+      "carbs": 0.8,
+      "fat": 0.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006000"
+    }
+  },
+  {
+    "food": "fuso-pollo",
+    "matchedAs": "Pollo, fuso, con pelle, crudo",
+    "per100g": {
+      "kcal": 125,
+      "protein": 18.4,
+      "carbs": 0,
+      "fat": 5.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/106400"
+    }
+  },
+  {
+    "food": "grana-padano",
+    "matchedAs": "Grana Padano, DOP",
+    "per100g": {
+      "kcal": 392,
+      "protein": 33.9,
+      "carbs": 0,
+      "fat": 28.5,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/162410"
+    }
+  },
+  {
+    "food": "hamburger",
+    "matchedAs": "Beef, ground, 80% lean meat / 20% fat, raw",
+    "per100g": {
+      "kcal": 254,
+      "protein": 17.17,
+      "carbs": 0,
+      "fat": 20,
+      "source": "https://fdc.nal.usda.gov/food-details/174036/nutrients"
+    }
+  },
+  {
+    "food": "impasto-pizza",
+    "matchedAs": "Martin's Super Markets — PIZZA DOUGH",
+    "per100g": {
+      "kcal": 246,
+      "protein": 8.77,
+      "carbs": 42.1,
+      "fat": 1.75,
+      "source": "https://fdc.nal.usda.gov/food-details/2256961/nutrients"
+    }
+  },
+  {
+    "food": "ketchup",
+    "matchedAs": "Ketchup, salsa (traces counted as 0)",
+    "per100g": {
+      "kcal": 100,
+      "protein": 2.1,
+      "carbs": 24,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/502260"
+    }
+  },
+  {
+    "food": "lardo",
+    "matchedAs": "Lardo",
+    "per100g": {
+      "kcal": 891,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 99,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/191010"
+    }
+  },
+  {
+    "food": "latte",
+    "matchedAs": "Latte di vacca, pastorizzato, intero",
+    "per100g": {
+      "kcal": 64,
+      "protein": 3.3,
+      "carbs": 4.9,
+      "fat": 3.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/135010"
+    }
+  },
+  {
+    "food": "lattuga",
+    "matchedAs": "Lattuga, fresca",
+    "per100g": {
+      "kcal": 22,
+      "protein": 1.8,
+      "carbs": 2.2,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005410"
+    }
+  },
+  {
+    "food": "lievito-di-birra",
+    "matchedAs": "Lievito di birra, compresso",
+    "per100g": {
+      "kcal": 70,
+      "protein": 12.1,
+      "carbs": 1.1,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/503100"
+    }
+  },
+  {
+    "food": "lievito-secco",
+    "matchedAs": "Leavening agents, yeast, baker's, active dry",
+    "per100g": {
+      "kcal": 325,
+      "protein": 40.44,
+      "carbs": 41.22,
+      "fat": 7.61,
+      "source": "https://fdc.nal.usda.gov/food-details/175043/nutrients"
+    }
+  },
+  {
+    "food": "lime",
+    "matchedAs": "Limes, raw",
+    "per100g": {
+      "kcal": 30,
+      "protein": 0.7,
+      "carbs": 10.54,
+      "fat": 0.2,
+      "source": "https://fdc.nal.usda.gov/food-details/168155/nutrients"
+    }
+  },
+  {
+    "food": "limone",
+    "matchedAs": "Limoni, freschi",
+    "per100g": {
+      "kcal": 16,
+      "protein": 0.6,
+      "carbs": 2.5,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/008030"
+    }
+  },
+  {
+    "food": "maccheroni",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "macinato-maiale",
+    "matchedAs": "Pork, fresh, ground, raw",
+    "per100g": {
+      "kcal": 263,
+      "protein": 16.88,
+      "carbs": 0,
+      "fat": 21.19,
+      "source": "https://fdc.nal.usda.gov/food-details/167902/nutrients"
+    }
+  },
+  {
+    "food": "macinato-pollo",
+    "matchedAs": "Chicken, ground, raw",
+    "per100g": {
+      "kcal": 143,
+      "protein": 17.44,
+      "carbs": 0.04,
+      "fat": 8.1,
+      "source": "https://fdc.nal.usda.gov/food-details/171116/nutrients"
+    }
+  },
+  {
+    "food": "maionese",
+    "matchedAs": "Maionese, industriale",
+    "per100g": {
+      "kcal": 655,
+      "protein": 4.3,
+      "carbs": 2.1,
+      "fat": 70,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/502760"
+    }
+  },
+  {
+    "food": "manzo",
+    "matchedAs": "Bovino adulto o vitellone, fesa, crudo",
+    "per100g": {
+      "kcal": 103,
+      "protein": 21.8,
+      "carbs": 0,
+      "fat": 1.8,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/101160"
+    }
+  },
+  {
+    "food": "manzo-geretto",
+    "matchedAs": "Bovino adulto o vitellone, geretto anteriore e posteriore, crudo",
+    "per100g": {
+      "kcal": 112,
+      "protein": 20.9,
+      "carbs": 0,
+      "fat": 3.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/101240"
+    }
+  },
+  {
+    "food": "manzo-magro",
+    "matchedAs": "Bovino adulto o vitellone, fesa, crudo",
+    "per100g": {
+      "kcal": 103,
+      "protein": 21.8,
+      "carbs": 0,
+      "fat": 1.8,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/101160"
+    }
+  },
+  {
+    "food": "manzo-sottofesa",
+    "matchedAs": "Bovino adulto o vitellone, sottofesa, crudo",
+    "per100g": {
+      "kcal": 111,
+      "protein": 22,
+      "carbs": 0,
+      "fat": 2.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/101220"
+    }
+  },
+  {
+    "food": "melanzane",
+    "matchedAs": "Melanzane, crude",
+    "per100g": {
+      "kcal": 23,
+      "protein": 1,
+      "carbs": 2.6,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005500"
+    }
+  },
+  {
+    "food": "mezze-maniche",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "noce-moscata",
+    "matchedAs": "Spices, nutmeg, ground",
+    "per100g": {
+      "kcal": 525,
+      "protein": 5.84,
+      "carbs": 49.29,
+      "fat": 36.31,
+      "source": "https://fdc.nal.usda.gov/food-details/171326/nutrients"
+    }
+  },
+  {
+    "food": "olio-arachidi",
+    "matchedAs": "Olio di arachide",
+    "per100g": {
+      "kcal": 899,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 99.9,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/009610"
+    }
+  },
+  {
+    "food": "olio-girasole",
+    "matchedAs": "Olio di girasole",
+    "per100g": {
+      "kcal": 899,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 99.9,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/009650"
+    }
+  },
+  {
+    "food": "olive-nere",
+    "matchedAs": "Olive, nere",
+    "per100g": {
+      "kcal": 243,
+      "protein": 1.6,
+      "carbs": 0.8,
+      "fat": 25.1,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/008810"
+    }
+  },
+  {
+    "food": "orata",
+    "matchedAs": "Orata, filetti",
+    "per100g": {
+      "kcal": 121,
+      "protein": 20.7,
+      "carbs": 1,
+      "fat": 3.8,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/121720"
+    }
+  },
+  {
+    "food": "origano",
+    "matchedAs": "Spices, oregano, dried",
+    "per100g": {
+      "kcal": 265,
+      "protein": 9,
+      "carbs": 68.92,
+      "fat": 4.28,
+      "source": "https://fdc.nal.usda.gov/food-details/171328/nutrients"
+    }
+  },
+  {
+    "food": "paccheri",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "pane-hamburger",
+    "matchedAs": "Rolls, hamburger or hotdog, plain",
+    "per100g": {
+      "kcal": 279,
+      "protein": 9.77,
+      "carbs": 50.12,
+      "fat": 3.91,
+      "source": "https://fdc.nal.usda.gov/food-details/172796/nutrients"
+    }
+  },
+  {
+    "food": "panna-acida",
+    "matchedAs": "Cream, sour, cultured",
+    "per100g": {
+      "kcal": 198,
+      "protein": 2.44,
+      "carbs": 4.63,
+      "fat": 19.35,
+      "source": "https://fdc.nal.usda.gov/food-details/171257/nutrients"
+    }
+  },
+  {
+    "food": "pasta",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "pasta-fresca",
+    "matchedAs": "Pasta, fresh-refrigerated, plain, as purchased",
+    "per100g": {
+      "kcal": 288,
+      "protein": 11.31,
+      "carbs": 54.73,
+      "fat": 2.3,
+      "source": "https://fdc.nal.usda.gov/food-details/169727/nutrients"
+    }
+  },
+  {
+    "food": "pasta-mista",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "pepe",
+    "matchedAs": "Pepe nero",
+    "per100g": {
+      "kcal": 311,
+      "protein": 11.4,
+      "carbs": 49,
+      "fat": 3.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006820"
+    }
+  },
+  {
+    "food": "peperoncino-secco",
+    "matchedAs": "Peppers, hot chile, sun-dried",
+    "per100g": {
+      "kcal": 324,
+      "protein": 10.58,
+      "carbs": 69.86,
+      "fat": 5.81,
+      "source": "https://fdc.nal.usda.gov/food-details/168570/nutrients"
+    }
+  },
+  {
+    "food": "peperoni",
+    "matchedAs": "Peperoni, rossi e gialli, crudi",
+    "per100g": {
+      "kcal": 35,
+      "protein": 0.9,
+      "carbs": 6.7,
+      "fat": 0.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005610"
+    }
+  },
+  {
+    "food": "polpa-pomodoro",
+    "matchedAs": "Tomatoes, crushed, canned",
+    "per100g": {
+      "kcal": 32,
+      "protein": 1.64,
+      "carbs": 7.29,
+      "fat": 0.28,
+      "source": "https://fdc.nal.usda.gov/food-details/170501/nutrients"
+    }
+  },
+  {
+    "food": "pomodoro",
+    "matchedAs": "Pomodori, da insalata, freschi",
+    "per100g": {
+      "kcal": 19,
+      "protein": 1.2,
+      "carbs": 2.8,
+      "fat": 0.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006600"
+    }
+  },
+  {
+    "food": "porcini",
+    "matchedAs": "Funghi porcini, crudi",
+    "per100g": {
+      "kcal": 31,
+      "protein": 3.9,
+      "carbs": 1,
+      "fat": 0.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006030"
+    }
+  },
+  {
+    "food": "porcini-secchi",
+    "matchedAs": "URBANI — DRIED PORCINI MUSHROOMS",
+    "per100g": {
+      "kcal": 245,
+      "protein": 30,
+      "carbs": 27.5,
+      "fat": 2.5,
+      "source": "https://fdc.nal.usda.gov/food-details/452133/nutrients"
+    }
+  },
+  {
+    "food": "prezzemolo",
+    "matchedAs": "Prezzemolo, fresco (traces counted as 0)",
+    "per100g": {
+      "kcal": 30,
+      "protein": 3.7,
+      "carbs": 0,
+      "fat": 0.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006840"
+    }
+  },
+  {
+    "food": "primo-sale",
+    "matchedAs": "Proxy for primo-sale: Caciottina fresca",
+    "per100g": {
+      "kcal": 263,
+      "protein": 17.3,
+      "carbs": 0.5,
+      "fat": 21.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/160860"
+    }
+  },
+  {
+    "food": "prosciutto-cotto",
+    "matchedAs": "Prosciutto cotto",
+    "per100g": {
+      "kcal": 138,
+      "protein": 15.7,
+      "carbs": 1.7,
+      "fat": 7.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/110400"
+    }
+  },
+  {
+    "food": "prosciutto-crudo",
+    "matchedAs": "Prosciutto crudo, Nazionale",
+    "per100g": {
+      "kcal": 235,
+      "protein": 27.8,
+      "carbs": 0.1,
+      "fat": 13.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/110535"
+    }
+  },
+  {
+    "food": "provola",
+    "matchedAs": "Proxy for provola: Scamorza",
+    "per100g": {
+      "kcal": 334,
+      "protein": 25,
+      "carbs": 1,
+      "fat": 25.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/167200"
+    }
+  },
+  {
+    "food": "ragu",
+    "matchedAs": "Saor S.Rl. — BOLOGNESE SAUCE",
+    "per100g": {
+      "kcal": 128,
+      "protein": 8,
+      "carbs": 8.8,
+      "fat": 7.2,
+      "source": "https://fdc.nal.usda.gov/food-details/2009586/nutrients"
+    }
+  },
+  {
+    "food": "ricotta-salata",
+    "matchedAs": "IL VILLAGGIO — RICOTTA SALATA CHEESE",
+    "per100g": {
+      "kcal": 250,
+      "protein": 17.9,
+      "carbs": 0,
+      "fat": 17.9,
+      "source": "https://fdc.nal.usda.gov/food-details/496582/nutrients"
+    }
+  },
+  {
+    "food": "riso-arborio",
+    "matchedAs": "Proxy for riso-arborio: Riso, brillato",
+    "per100g": {
+      "kcal": 334,
+      "protein": 6.7,
+      "carbs": 80.4,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000100"
+    }
+  },
+  {
+    "food": "riso-basmati",
+    "matchedAs": "Proxy for riso-basmati: Riso, brillato",
+    "per100g": {
+      "kcal": 334,
+      "protein": 6.7,
+      "carbs": 80.4,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000100"
+    }
+  },
+  {
+    "food": "riso-vialone-nano",
+    "matchedAs": "Proxy for riso-vialone-nano: Riso, brillato",
+    "per100g": {
+      "kcal": 334,
+      "protein": 6.7,
+      "carbs": 80.4,
+      "fat": 0.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000100"
+    }
+  },
+  {
+    "food": "rosmarino",
+    "matchedAs": "Rosmarino, fresco",
+    "per100g": {
+      "kcal": 110,
+      "protein": 1.4,
+      "carbs": 13.5,
+      "fat": 4.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006850"
+    }
+  },
+  {
+    "food": "salame",
+    "matchedAs": "Salame Milano",
+    "per100g": {
+      "kcal": 385,
+      "protein": 25.4,
+      "carbs": 1.1,
+      "fat": 31,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/110640"
+    }
+  },
+  {
+    "food": "sale",
+    "matchedAs": "Salt, table",
+    "per100g": {
+      "kcal": 0,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "source": "https://fdc.nal.usda.gov/food-details/173468/nutrients"
+    }
+  },
+  {
+    "food": "salmone",
+    "matchedAs": "Salmone",
+    "per100g": {
+      "kcal": 185,
+      "protein": 18.4,
+      "carbs": 1,
+      "fat": 12,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/122400"
+    }
+  },
+  {
+    "food": "salvia",
+    "matchedAs": "Salvia, fresco",
+    "per100g": {
+      "kcal": 132,
+      "protein": 3.9,
+      "carbs": 15.6,
+      "fat": 4.6,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/006860"
+    }
+  },
+  {
+    "food": "scalogno",
+    "matchedAs": "Shallots, raw",
+    "per100g": {
+      "kcal": 72,
+      "protein": 2.5,
+      "carbs": 16.8,
+      "fat": 0.1,
+      "source": "https://fdc.nal.usda.gov/food-details/170499/nutrients"
+    }
+  },
+  {
+    "food": "sedano",
+    "matchedAs": "Sedano, crudo",
+    "per100g": {
+      "kcal": 23,
+      "protein": 2.3,
+      "carbs": 2.4,
+      "fat": 0.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/005680"
+    }
+  },
+  {
+    "food": "semi-finocchio",
+    "matchedAs": "Spices, fennel seed",
+    "per100g": {
+      "kcal": 345,
+      "protein": 15.8,
+      "carbs": 52.29,
+      "fat": 14.87,
+      "source": "https://fdc.nal.usda.gov/food-details/171323/nutrients"
+    }
+  },
+  {
+    "food": "semi-sesamo",
+    "matchedAs": "Seeds, sesame seeds, whole, dried",
+    "per100g": {
+      "kcal": 573,
+      "protein": 17.73,
+      "carbs": 23.45,
+      "fat": 49.67,
+      "source": "https://fdc.nal.usda.gov/food-details/170150/nutrients"
+    }
+  },
+  {
+    "food": "senape",
+    "matchedAs": "Mustard, prepared, yellow",
+    "per100g": {
+      "kcal": 60,
+      "protein": 3.74,
+      "carbs": 5.83,
+      "fat": 3.34,
+      "source": "https://fdc.nal.usda.gov/food-details/172234/nutrients"
+    }
+  },
+  {
+    "food": "sovracoscia-pollo",
+    "matchedAs": "Pollo, sovracoscia, con pelle, crudo",
+    "per100g": {
+      "kcal": 196,
+      "protein": 17.4,
+      "carbs": 0,
+      "fat": 14,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/106600"
+    }
+  },
+  {
+    "food": "sovracoscia-senza-pelle",
+    "matchedAs": "Pollo, sovracoscia, senza pelle, crudo",
+    "per100g": {
+      "kcal": 132,
+      "protein": 18.7,
+      "carbs": 0,
+      "fat": 6.3,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/106610"
+    }
+  },
+  {
+    "food": "speck",
+    "matchedAs": "Speck dell'Alto Adige IGP",
+    "per100g": {
+      "kcal": 299,
+      "protein": 30.7,
+      "carbs": 1.2,
+      "fat": 19.1,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/110800"
+    }
+  },
+  {
+    "food": "stracchino",
+    "matchedAs": "Stracchino (traces counted as 0)",
+    "per100g": {
+      "kcal": 300,
+      "protein": 18.5,
+      "carbs": 0,
+      "fat": 25.1,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/167250"
+    }
+  },
+  {
+    "food": "succo-arancia",
+    "matchedAs": "Arance succo, fresco (traces counted as 0)",
+    "per100g": {
+      "kcal": 33,
+      "protein": 0.5,
+      "carbs": 8.2,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/008010"
+    }
+  },
+  {
+    "food": "succo-limone",
+    "matchedAs": "Limoni, succo",
+    "per100g": {
+      "kcal": 10,
+      "protein": 0.2,
+      "carbs": 2.5,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/008040"
+    }
+  },
+  {
+    "food": "tacchino",
+    "matchedAs": "Tacchino, fesa, crudo",
+    "per100g": {
+      "kcal": 107,
+      "protein": 24,
+      "carbs": 0,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/106850"
+    }
+  },
+  {
+    "food": "tagliatelle",
+    "matchedAs": "Pasta all'uovo, secca",
+    "per100g": {
+      "kcal": 346,
+      "protein": 13,
+      "carbs": 71,
+      "fat": 2.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000870"
+    }
+  },
+  {
+    "food": "timo",
+    "matchedAs": "Thyme, fresh",
+    "per100g": {
+      "kcal": 101,
+      "protein": 5.56,
+      "carbs": 24.45,
+      "fat": 1.68,
+      "source": "https://fdc.nal.usda.gov/food-details/173470/nutrients"
+    }
+  },
+  {
+    "food": "tonnarelli",
+    "matchedAs": "Pasta all'uovo, secca (dry weight only)",
+    "per100g": {
+      "kcal": 346,
+      "protein": 13,
+      "carbs": 71,
+      "fat": 2.4,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000870"
+    }
+  },
+  {
+    "food": "tortiglioni",
+    "matchedAs": "Pasta di semola",
+    "per100g": {
+      "kcal": 341,
+      "protein": 13.5,
+      "carbs": 72.7,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/000800"
+    }
+  },
+  {
+    "food": "tortilla",
+    "matchedAs": "Tortillas, ready-to-bake or -fry, flour, shelf stable",
+    "per100g": {
+      "kcal": 297,
+      "protein": 8.01,
+      "carbs": 49.27,
+      "fat": 7.58,
+      "source": "https://fdc.nal.usda.gov/food-details/167535/nutrients"
+    }
+  },
+  {
+    "food": "tuorlo",
+    "matchedAs": "Uova di gallina, tuorlo (traces counted as 0)",
+    "per100g": {
+      "kcal": 325,
+      "protein": 15.8,
+      "carbs": 0,
+      "fat": 29.1,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/183010"
+    }
+  },
+  {
+    "food": "vino-rosso",
+    "matchedAs": "Bevanda alcolica, Vino da pasto rosso (traces counted as 0)",
+    "per100g": {
+      "kcal": 75,
+      "protein": 0,
+      "carbs": 0,
+      "fat": 0,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/405020"
+    }
+  },
+  {
+    "food": "vitello",
+    "matchedAs": "Vitello, filetto, crudo",
+    "per100g": {
+      "kcal": 107,
+      "protein": 20.7,
+      "carbs": 0,
+      "fat": 2.7,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/101520"
+    }
+  },
+  {
+    "food": "vongole",
+    "matchedAs": "Vongola (edible flesh only, no shell)",
+    "per100g": {
+      "kcal": 65,
+      "protein": 9.8,
+      "carbs": 3.9,
+      "fat": 1.2,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/127170"
+    }
+  },
+  {
+    "food": "yogurt",
+    "matchedAs": "Yogurt, da latte intero",
+    "per100g": {
+      "kcal": 66,
+      "protein": 3.8,
+      "carbs": 4.3,
+      "fat": 3.9,
+      "source": "https://alimentinutrizione.it/tabelle-nutrizionali/150010"
+    }
+  },
+  {
+    "food": "zafferano",
+    "matchedAs": "Spices, saffron",
+    "per100g": {
+      "kcal": 310,
+      "protein": 11.43,
+      "carbs": 65.37,
+      "fat": 5.85,
+      "source": "https://fdc.nal.usda.gov/food-details/170934/nutrients"
+    }
+  }
+]
