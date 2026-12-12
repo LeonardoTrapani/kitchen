@@ -1,0 +1,239 @@
+import * as D from "@alchemy.run/domain";
+import * as K from "@kitchen/contracts";
+import * as S from "effect/Schema";
+import * as Layer from "effect/Layer";
+import * as Effect from "effect/Effect";
+import * as Arr from "effect/Array";
+import { Kitchen } from "./Kitchen.ts";
+import { daily, expired, remaining, shortages, options } from "./planning.ts";
+
+const date = { day: K.Day };
+
+const revision = { revision: S.Int };
+
+class Inventory extends D.Query(
+  "Inventory",
+  {
+    input: { ...date, food: S.optionalKey(K.Id) },
+    success: S.Struct({
+      ...revision,
+      lots: S.Array(S.Struct({ ...K.Lot.fields, expired: S.Boolean })),
+      orders: S.Array(K.Order),
+      leftovers: S.Array(K.Balance),
+    }),
+  },
+  {
+    description:
+      "Available and expired lots, open carts/orders and leftovers on day YYYY-MM-DD. Optional exact food slug filters stock. Absent expiry means unknown. Check estimated lots.",
+  },
+) {}
+
+class Diary extends D.Query(
+  "Diary",
+  { input: date, success: S.Struct({ ...revision, ...K.Daily.fields }) },
+  {
+    description:
+      "My intake on day YYYY-MM-DD. kcal and grams of protein/carbs/fat. Totals cover known amounts only. unmeasured contains log ids. See entries[].dish for SetNutrition and missingLabels for gaps.",
+  },
+) {}
+
+class GetRecipes extends D.Query(
+  "GetRecipes",
+  {
+    input: { id: S.optionalKey(K.Id) },
+    success: S.Struct({ ...revision, recipes: S.Array(K.Recipe) }),
+  },
+  {
+    description:
+      "Recipe quantities, equipment, rating and GialloZafferano links. Pass id for one recipe.",
+  },
+) {}
+
+class ShoppingList extends D.Query(
+  "ShoppingList",
+  {
+    input: {
+      ...date,
+      needs: S.optionalKey(K.Lines),
+      recipes: S.optionalKey(S.NonEmptyArray(K.Id).check(S.isMaxLength(20))),
+      neededBy: S.optionalKey(K.Day),
+    },
+    success: S.Struct({
+      ...revision,
+      missing: S.Array(K.Shortage),
+      unknownRecipes: S.Array(K.Id),
+      planned: S.Array(K.Id),
+    }),
+  },
+  {
+    description:
+      "Plan one serving per recipe id plus extra needs. Without either, plan the three highest-rated recipes. qty is shortage now. buy deducts carts and orders due by neededBy (default all). Check unknownRecipes.",
+  },
+) {}
+
+class GetCookingOptions extends D.Query(
+  "GetCookingOptions",
+  {
+    input: {
+      ...date,
+      minutes: K.Positive,
+      avoid: K.Id.pipe(S.Array, S.optionalKey),
+      equipment: K.Id.pipe(S.Array, S.optionalKey),
+      target: S.optionalKey(K.Target),
+      limit: S.optionalKey(K.Positive.check(S.isLessThanOrEqualTo(20))),
+    },
+    success: S.Struct({ ...revision, choices: S.Array(K.Choice) }),
+  },
+  {
+    description:
+      "Top 3 feasible meals first. Default equipment is oven and pan. Pass available equipment, avoided food ids, optional daily target and time. See missing items, urgent food, estimated lots to check and repeat flag.",
+  },
+) {}
+
+const home = Effect.gen(function* () {
+  const kitchen = yield* Kitchen;
+
+  return { read: Effect.suspend(() => kitchen.get("home")) };
+});
+
+export const handlers = Layer.mergeAll(
+  Inventory.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("Inventory")(function* (q) {
+        const s = yield* read;
+
+        const lots = Arr.filter(
+          s.lots,
+          (l) => l.received <= q.day && (q.food === undefined || q.food === l.food),
+        );
+
+        const leftovers = Arr.filter(
+          s.meals,
+          (m) => !m.external && m.day <= q.day && remaining(m) > 0,
+        );
+
+        return {
+          revision: s.revision,
+          lots: Arr.map(lots, (l) => ({ ...l, expired: expired(l, q.day) })),
+          orders: s.orders,
+          leftovers: Arr.map(leftovers, (m) => {
+            const row = {
+              dish: m.id,
+              prepared: m.day,
+              expiryUnknown: m.expires === undefined,
+              title: m.title,
+              remaining: remaining(m),
+              expired: expired(m, q.day),
+            };
+
+            return m.expires !== undefined ? { ...row, expires: m.expires } : row;
+          }),
+        };
+      });
+    }),
+  ),
+  Diary.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("Diary")(function* (q) {
+        const s = yield* read;
+
+        return { revision: s.revision, ...daily(s, q.day) };
+      });
+    }),
+  ),
+  GetRecipes.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("GetRecipes")(function* (q) {
+        const s = yield* read;
+
+        return {
+          revision: s.revision,
+          recipes: Arr.filter(s.recipes, (r) => q.id === undefined || q.id === r.id),
+        };
+      });
+    }),
+  ),
+  ShoppingList.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("ShoppingList")(function* (q) {
+        const s = yield* read;
+
+        const defaults = Arr.map(
+          Arr.take(
+            [...s.recipes].sort((a, b) => b.rating - a.rating),
+            3,
+          ),
+          (r) => r.id,
+        );
+
+        const requested = q.recipes ?? (q.needs === undefined ? defaults : []);
+        const planned = Arr.flatMap(requested, (id) => Arr.filter(s.recipes, (r) => r.id === id));
+
+        const unknownRecipes = Arr.filter(
+          requested,
+          (id) => !Arr.some(planned, (r) => r.id === id),
+        );
+
+        const extra = q.needs ?? [];
+
+        const items = [...Arr.flatMap(planned, (r) => r.ingredients), ...extra];
+
+        return {
+          revision: s.revision,
+          planned: Arr.map(planned, (r) => r.id),
+          unknownRecipes,
+          missing: shortages(s, q.day, items, q.neededBy),
+        };
+      });
+    }),
+  ),
+  GetCookingOptions.toLayer(
+    Effect.gen(function* () {
+      const { read } = yield* home;
+
+      return Effect.fn("GetCookingOptions")(function* (q) {
+        const s = yield* read;
+
+        return { revision: s.revision, choices: options(s, q) };
+      });
+    }),
+  ),
+);
+
+export class KitchenModel extends D.Model("PersonalKitchen", {
+  aggregates: [Kitchen],
+  queries: [Inventory, Diary, GetRecipes, ShoppingList, GetCookingOptions],
+}) {}
+
+const queries = ["Inventory", "Diary", "GetRecipes", "ShoppingList", "GetCookingOptions"] as const;
+
+const meals = ["RecordHomeMeal", "RecordOutsideMeal", "SetPortion", "SetNutrition"] as const;
+
+const commands = [
+  ...meals,
+  "SaveOrder",
+  "CancelOrder",
+  "ReceiveStock",
+  "AdjustLot",
+  "SaveRecipe",
+] as const;
+
+export class KitchenApi extends D.Api("Kitchen", {
+  model: KitchenModel,
+  commands,
+  queries,
+  views: [],
+  streams: [],
+}) {}
+
+export const chefTools = [...commands, ...queries] as const;
+
+export const coachTools = [...meals, ...queries] as const;

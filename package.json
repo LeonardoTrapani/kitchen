@@ -1,0 +1,51 @@
+{
+  "name": "kitchen",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare": "vp config --no-agent",
+    "check": "effect-tsgo --tsrs-lint vp check",
+    "lint": "node tools/oxlint/anti-slop/modes/lint.ts push effect-tsgo --tsrs-lint vp lint",
+    "typecheck": "effect-tsgo tsrs --noEmit",
+    "integrity": "node tools/oxlint/anti-slop/integrity/run.ts",
+    "lint:diff": "node tools/oxlint/anti-slop/diff-rules/run.ts",
+    "knip": "knip",
+    "ready": "vp run --no-cache check && vp run -r typecheck && vp test run && vp run knip",
+    "deploy": "alchemy deploy"
+  },
+  "devDependencies": {
+    "@ai-sdk/typesafe-ai": "catalog:",
+    "@alchemy.run/cloudflare": "catalog:",
+    "@alchemy.run/domain": "catalog:",
+    "@effect/platform-node": "catalog:",
+    "@effect/tsgo": "catalog:",
+    "@enfect/oxlint": "catalog:",
+    "@interfere/landmines": "catalog:",
+    "@kitchen/server": "workspace:*",
+    "@oxlint/plugins": "catalog:",
+    "@types/node": "catalog:",
+    "@typescript-eslint/parser": "catalog:",
+    "ai": "catalog:",
+    "alchemy": "catalog:",
+    "effect": "catalog:",
+    "eslint-plugin-ai-guard": "catalog:",
+    "knip": "catalog:",
+    "oxlint-plugin-effect": "catalog:",
+    "oxlint-plugin-jev": "file:./tools/oxlint/oxlint-plugin-jev",
+    "tsrs": "catalog:",
+    "typescript": "catalog:",
+    "vite": "catalog:",
+    "vite-plus": "catalog:"
+  },
+  "devEngines": {
+    "packageManager": {
+      "name": "pnpm",
+      "version": "12.23.0",
+      "onFail": "download"
+    }
+  },
+  "engines": {
+    "node": ">=24.11.1"
+  }
+}

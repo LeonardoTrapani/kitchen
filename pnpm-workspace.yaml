@@ -1,0 +1,37 @@
+packages:
+  - apps/*
+  - packages/*
+
+catalogMode: prefer
+
+# Exact versions only. Vite+ pins oxlint, @oxlint/plugins and tsrs; keep those three in step with it,
+# and @effect/tsgo on a release whose README lists them.
+catalog:
+  "@ai-sdk/typesafe-ai": 3.0.44
+  "@alchemy.run/cloudflare": 2.0.0-beta.88
+  "@alchemy.run/domain": 2.0.0-beta.88
+  "@effect/platform-node": 4.2.0
+  "@effect/tsgo": 0.73.7
+  "@effect/vitest": 4.2.0
+  "@enfect/oxlint": 0.10.0
+  "@interfere/landmines": 0.1.1
+  "@oxlint/plugins": 1.94.0
+  "@types/node": 26.6.11
+  "@typescript-eslint/parser": 8.74.0
+  ai: 7.0.183
+  alchemy: 2.0.0-beta.88
+  effect: 4.2.0
+  eslint-plugin-ai-guard: 1.4.7
+  knip: 6.48.0
+  oxlint-plugin-effect: 0.32.4
+  tsrs: 7.1.0-beta.tsrs4
+  typescript: 6.0.3
+  vite: npm:@voidzero-dev/vite-plus-core@8.3.8001
+  vite-plus: 1.8.0
+
+overrides:
+  vite@*: "catalog:"
+
+allowBuilds:
+  esbuild: true
+  workerd: true

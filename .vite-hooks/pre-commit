@@ -1,0 +1,2 @@
+node tools/oxlint/anti-slop/modes/lint.ts commit effect-tsgo --tsrs-lint vp lint
+vp staged

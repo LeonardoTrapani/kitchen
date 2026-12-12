@@ -1,0 +1,5 @@
+node tools/oxlint/anti-slop/modes/lint.ts push effect-tsgo --tsrs-lint vp lint
+# Integrity guards an existing lint config; skip it while the base has none to weaken.
+if base="$(git merge-base HEAD origin/main 2>/dev/null)" && git cat-file -e "$base:oxlint.config.ts" 2>/dev/null; then
+  ANTI_SLOP_BASE="$base" pnpm integrity
+fi

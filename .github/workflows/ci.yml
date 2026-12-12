@@ -1,0 +1,70 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.event.pull_request.number || github.sha }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
+
+jobs:
+  ready:
+    name: Ready
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      # Compare a PR with its base commit and a push with the commit before it.
+      BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      ANTI_SLOP_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      JEV_CHANGED_BASE: ${{ github.event.pull_request.base.sha || github.event.before }}
+      # Paid Jev and whole-diff checks use a separate repository secret.
+      TYPESAFE_API_KEY: ${{ secrets.TYPESAFE_API_KEY }}
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+        with:
+          fetch-depth: 0
+
+      - uses: voidzero-dev/setup-vp@cab1ab9eaff52d4857875f4f2c016e36af8f2c76 # v1.22.0
+        with:
+          node-version: "24"
+          cache: true
+
+      - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
+        with:
+          path: |
+            node_modules/.cache/oxlint-plugin-jev
+            node_modules/.cache/anti-slop-diff-rules
+          key: anti-slop-${{ github.head_ref || github.ref_name }}-${{ github.sha }}
+          restore-keys: anti-slop-${{ github.head_ref || github.ref_name }}-
+
+      # Format, lint (anti-slop, Effect, Jev), tsrs type check, tests, knip.
+      # --no-cache: the cached runner filters env vars, dropping the key and the bases.
+      - name: Ready
+        run: |
+          if [ -n "$TYPESAFE_API_KEY" ]; then
+            vp run --no-cache ready
+          else
+            echo "::warning::Jev and whole-diff checks require TYPESAFE_API_KEY. Running the offline suite."
+            env -u CI vp run --no-cache ready
+          fi
+
+      # Fails a branch that weakens its own checks (new disables, skipped tests, lowered rules).
+      # Skipped while the base has no lint config to weaken.
+      - name: Integrity
+        run: |
+          if git cat-file -e "$BASE:oxlint.config.ts" 2>/dev/null; then
+            vp run --no-cache integrity
+          else
+            echo "Base has no oxlint.config.ts; nothing to weaken."
+          fi
+
+      # Whole-diff smells (scope creep, shotgun surgery) judged on the pull request's changes.
+      - if: github.event_name == 'pull_request' && env.TYPESAFE_API_KEY != ''
+        run: node tools/oxlint/anti-slop/diff-rules/run.ts --committed --purpose "$PR_TITLE"
+        env:
+          PR_TITLE: ${{ github.event.pull_request.title }}
