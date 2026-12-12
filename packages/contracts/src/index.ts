@@ -164,10 +164,22 @@ export type Food = typeof Food.Type;
 
 export const LeftoverExpiry = { dish: Id, expires: S.NullOr(Day) };
 
+export const DeliveryLine = S.Struct({ ...Quantity.fields, id: Id });
+
+export const ClosedOrder = S.Struct({
+  order: Order,
+  received: S.Array(DeliveryLine),
+  revision: S.Int,
+});
+
+export const LotWaste = S.Struct({ ...DeliveryLine.fields, revision: S.Int });
+
 export const State = S.Struct({
   lots: S.Array(Lot),
   orders: S.Array(Order),
   closed: S.Array(Id),
+  history: ClosedOrder.pipe(S.Array, S.optionalKey),
+  waste: LotWaste.pipe(S.Array, S.optionalKey),
   seenLots: S.Array(Id),
   recipes: S.Array(Recipe),
   meals: S.Array(Dish),

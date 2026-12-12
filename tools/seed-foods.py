@@ -1,4 +1,4 @@
-"""Insert missing gram references via MCP. Only the isolated test host is enabled."""
+"""Insert missing gram references via MCP. Preview test by default. Each stage has a pinned host and credentials."""
 import argparse
 import hashlib
 import http.client
@@ -6,8 +6,8 @@ import json
 import shlex
 from pathlib import Path
 
-HOST = "kitchen-kitchenworker-test-4amdwqajenhlmc47.ciao-d0a.workers.dev"
-ENV = Path.home() / ".config/kitchen/test.env"
+TEST = "kitchen-kitchenworker-test-4amdwqajenhlmc47.ciao-d0a.workers.dev"
+PRODUCTION = "kitchen-kitchenworker-production-poixjvgdrxmgmdmh.ciao-d0a.workers.dev"
 SEED = Path(__file__).resolve().parents[1] / "packages/domain/data/foods.seed.json"
 VERSION = "2026-07-28"
 
@@ -52,24 +52,30 @@ def call(client, token, name, payload, command_id=None):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("--apply-test", action="store_true", help="Write missing rows to test")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--preview-production", action="store_true")
+    mode.add_argument("--apply-production", action="store_true", help="Write missing rows to production")
+    mode.add_argument("--apply-test", action="store_true", help="Write missing rows to test")
     args = parser.parse_args()
+    production = args.preview_production or args.apply_production
+    stage = "production" if production else "test"
+    env = Path.home() / f".config/kitchen/{stage}.env"
     entries = json.loads(SEED.read_text())
     if len(entries) != len({entry["food"] for entry in entries}):
         raise SystemExit("Duplicate food in seed")
-    values = [field.partition("=")[2] for field in shlex.split(ENV.read_text(), comments=True)
+    values = [field.partition("=")[2] for field in shlex.split(env.read_text(), comments=True)
               if field.startswith("CHEF_TOKEN=")]
     if len(values) != 1 or len(values[0]) < 32:
-        raise SystemExit("Expected one Chef credential in the private test env file")
+        raise SystemExit("Expected one Chef credential in the private stage env file")
     token = values[0]
-    client = http.client.HTTPSConnection(HOST, timeout=30)
+    client = http.client.HTTPSConnection(PRODUCTION if production else TEST, timeout=30)
     try:
         table = call(client, token, "Kitchen_GetFoods_ask", {})
         revision = table["revision"]
         existing = {row["food"] for row in table["foods"] if row["unit"] == "g"}
         pending = [entry for entry in entries if entry["food"] not in existing]
-        print(f"test revision {revision}, {len(pending)} of {len(entries)} missing")
-        if not args.apply_test:
+        print(f"{stage} revision {revision}, {len(pending)} of {len(entries)} missing")
+        if not (args.apply_test or args.apply_production):
             return
         for entry in pending:
             payload = {"entry": entry, "expectedRevision": revision}
@@ -78,6 +84,11 @@ def main():
             if result["reply"]["revision"] != revision + 1:
                 raise SystemExit("Unexpected revision. Inspect GetFoods before retrying.")
             revision += 1
+            single = call(client, token, "Kitchen_GetFoods_ask", {"food": entry["food"]})
+            expected = {"food": entry["food"], "unit": "g", "matchedAs": entry["matchedAs"],
+                        "nutrition": entry["per100g"]}
+            if single["revision"] != revision or expected not in single["foods"]:
+                raise SystemExit(f"Verification failed for {entry['food']} at {revision}")
         check = call(client, token, "Kitchen_GetFoods_ask", {})
         rows = {r["food"]: r for r in check["foods"] if r["unit"] == "g"}
         for entry in pending:

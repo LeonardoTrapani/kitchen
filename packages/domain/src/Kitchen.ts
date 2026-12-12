@@ -14,15 +14,61 @@ import {
 } from "./planning.ts";
 import { starter, additions } from "./starter.ts";
 
-class Conflict extends D.Rejection("KitchenConflict", { message: S.String, revision: S.Int }) {}
+const Reason = S.Literals([
+  "revision_conflict",
+  "insufficient_stock",
+  "lot_expired",
+  "portion_over_100",
+  "duplicate_id",
+  "unsupported_recipe_source",
+  "unknown_food",
+  "invalid_change",
+]);
 
-const reject = (s: K.State, message: string) => new Conflict({ message, revision: s.revision });
+class Conflict extends D.Rejection("KitchenConflict", {
+  code: Reason,
+  message: S.String,
+  currentRevision: S.Int,
+  written: S.Literal(false),
+  missing: S.Struct({ ...K.Quantity.fields, qty: S.Int }).pipe(S.Array, S.optionalKey),
+}) {}
+
+const reject = (
+  s: K.State,
+  message: string,
+  code: typeof Reason.Type = "invalid_change",
+  missing?: ReadonlyArray<K.Quantity>,
+) => {
+  const fields = {
+    code,
+    message: "Nothing was written. " + message,
+    currentRevision: s.revision,
+    written: false,
+  } as const;
+
+  return new Conflict(missing === undefined ? fields : { ...fields, missing });
+};
+
+const unknownFood = (s: K.State, lines: ReadonlyArray<K.Quantity>) => {
+  const table = foodTable(s);
+  const unknown = Arr.findFirst(lines, (item) => !Arr.some(table, (row) => row.food === item.food));
+
+  return Option.match(unknown, {
+    onNone: () => undefined,
+    onSome: (item) =>
+      reject(
+        s,
+        "Unknown food " + item.food + ". Check GetFoods or ask Chef to use UpsertFood first.",
+        "unknown_food",
+      ),
+  });
+};
 
 const stale = (s: K.State, c: { readonly expectedRevision?: number }) =>
   c.expectedRevision !== undefined && c.expectedRevision !== s.revision;
 
 const retry = (s: K.State) =>
-  reject(s, "Stale revision. Read current stock or diary before retrying.");
+  reject(s, "Stale revision. Read current stock or diary before retrying.", "revision_conflict");
 
 const base = { rejects: [Conflict], reply: K.Receipt } as const;
 
@@ -61,7 +107,10 @@ class SaveOrder extends D.Command(
   },
 ) {}
 
-class OrderClosed extends D.Event("OrderClosed", { id: K.Id }) {}
+class OrderClosed extends D.Event("OrderClosed", {
+  id: K.Id,
+  received: K.DeliveryLine.pipe(S.Array, S.optionalKey),
+}) {}
 
 class LotsReceived extends D.Event("LotsReceived", { lots: S.NonEmptyArray(K.Lot) }) {}
 
@@ -116,7 +165,11 @@ class ImportRecipes extends D.Command(
 
 class SaveRecipe extends D.Command(
   "SaveRecipe",
-  { ...base, input: { ...K.Change, recipe: K.Recipe }, events: [RecipeSaved] },
+  {
+    ...base,
+    input: { ...K.Change, recipe: S.Struct({ ...K.Recipe.fields, source: S.String }) },
+    events: [RecipeSaved],
+  },
   {
     description:
       "Save or replace a GialloZafferano recipe including source link, quantities for one personal serving, equipment and rating 0–10.",
@@ -163,7 +216,7 @@ class RecordHomeMeal extends D.Command(
       title: K.Text,
       recipe: S.optionalKey(K.Id),
       ingredients: S.optionalKey(K.Lines),
-      percent: K.Percent,
+      percent: K.Amount,
       expires: S.optionalKey(K.Day),
       nutrition: S.optionalKey(K.Nutrition),
     },
@@ -212,7 +265,7 @@ class SetPortion extends D.Command(
   {
     rejects: [Conflict],
     reply: K.MealReceipt,
-    input: { ...K.Change, dish: K.Id, log: K.Log },
+    input: { ...K.Change, dish: K.Id, log: S.Struct({ ...K.Log.fields, percent: K.Amount }) },
     events: [PortionSet],
   },
   {
@@ -245,7 +298,7 @@ const record = (s: K.State, c: RecordHomeMeal) => {
   if (stale(s, c)) return retry(s);
 
   if (duplicate(s, c.id))
-    return reject(s, "Already recorded. Use SetPortion with the original id.");
+    return reject(s, "Already recorded. Use SetPortion with the original id.", "duplicate_id");
   const recipe = Option.getOrUndefined(Arr.findFirst(s.recipes, (r) => r.id === c.recipe));
 
   if (c.recipe !== undefined && recipe === undefined)
@@ -254,19 +307,41 @@ const record = (s: K.State, c: RecordHomeMeal) => {
 
   if (ingredients === undefined) return reject(s, "Specify recipe or ingredients.");
 
+  const unknown = unknownFood(s, ingredients);
+
+  if (unknown !== undefined) return unknown;
+
+  if (c.percent > 100) return reject(s, "Portions exceed 100%.", "portion_over_100");
+
   if (expired(c, c.day)) return reject(s, "Expiry before preparation.");
   const missing = shortages(s, c.day, ingredients);
 
-  if (missing.length > 0)
+  if (missing.length > 0) {
+    const blocked = Arr.some(missing, (item) =>
+      Arr.some(
+        s.lots,
+        (lot) =>
+          lot.food === item.food &&
+          lot.unit === item.unit &&
+          lot.received <= c.day &&
+          expired(lot, c.day),
+      ),
+    );
+
     return reject(
       s,
-      "Insufficient usable stock: " +
+      (blocked ? "Expired lots excluded. " : "") +
+        "Insufficient usable stock: " +
         Arr.join(
           Arr.map(missing, (x) => x.food + " " + x.qty + x.unit),
           ", ",
         ) +
         ". Reconcile via Inventory.",
+      blocked ? "lot_expired" : "insufficient_stock",
+      Arr.map(missing, ({ food, qty, unit }) => ({ food, qty, unit })),
     );
+  }
+
   const used = allocate(s, c.day, ingredients);
 
   const nutrients =
@@ -299,16 +374,22 @@ const portion = (s: K.State, c: SetPortion) => {
   if (dish === undefined) return reject(s, "Unknown dish. Check Inventory or Diary.");
 
   if (!Arr.some(dish.logs, (l) => l.id === c.log.id) && duplicate(s, c.log.id))
-    return reject(s, "Log id belongs to a different dish.");
+    return reject(s, "Log id belongs to a different dish.", "duplicate_id");
 
   if (dish.external && c.log.id !== dish.id)
     return reject(s, "Correct the original outside meal log. It has no leftovers.");
 
-  if (c.log.day < dish.day || (c.log.by !== "waste" && expired(dish, c.log.day)))
-    return reject(s, "Date outside preparation and expiry window.");
+  if (c.log.by !== "waste" && expired(dish, c.log.day))
+    return reject(s, "Leftover expired. Check Inventory.", "lot_expired");
+
+  if (c.log.day < dish.day) return reject(s, "Date outside preparation and expiry window.");
 
   if (remaining({ ...dish, logs: replace(dish.logs, c.log) }) < 0)
-    return reject(s, "Portions exceed 100%. Use the existing log id for a correction.");
+    return reject(
+      s,
+      "Portions exceed 100%. Use the existing log id for a correction.",
+      "portion_over_100",
+    );
 
   return [new PortionSet({ dish: c.dish, log: c.log })];
 };
@@ -368,7 +449,12 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     SaveOrder: (s, c) => {
       if (stale(s, c)) return retry(s);
 
-      if (s.closed.includes(c.order.id)) return reject(s, "Order closed. Use a new order id.");
+      const unknown = unknownFood(s, c.order.items);
+
+      if (unknown !== undefined) return unknown;
+
+      if (s.closed.includes(c.order.id))
+        return reject(s, "Order closed. Use a new order id.", "duplicate_id");
 
       if (
         Arr.some(s.orders, (o) => o.id === c.order.id && o.stage === "ordered") &&
@@ -382,17 +468,21 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       stale(s, c)
         ? retry(s)
         : Arr.some(s.orders, (o) => o.id === c.id)
-          ? [new OrderClosed({ id: c.id })]
+          ? [new OrderClosed({ id: c.id, received: [] })]
           : reject(s, "No open order with this id."),
     ReceiveStock: (s, c) => {
       if (stale(s, c)) return retry(s);
+
+      const unknown = unknownFood(s, c.lots);
+
+      if (unknown !== undefined) return unknown;
 
       if (Arr.findFirst(c.lots, invalidDates).pipe(Option.isSome))
         return reject(s, "Opening or expiry precedes receipt. Check lot dates.");
       const ids = Arr.map(c.lots, (l) => l.id);
 
       if (Arr.dedupe(ids).length !== ids.length || Arr.some(ids, (id) => s.seenLots.includes(id)))
-        return reject(s, "Lot id already received. Use AdjustLot for corrections.");
+        return reject(s, "Lot id already received. Use AdjustLot for corrections.", "duplicate_id");
       const received = new LotsReceived({ lots: c.lots });
 
       if (c.orderId === undefined) return [received];
@@ -400,7 +490,13 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       if (!Arr.some(s.orders, (o) => o.id === c.orderId && o.stage === "ordered"))
         return reject(s, "Expected an open confirmed order. Check Inventory before retrying.");
 
-      return [received, new OrderClosed({ id: c.orderId })];
+      return [
+        received,
+        new OrderClosed({
+          id: c.orderId,
+          received: Arr.map(c.lots, ({ id, food, qty, unit }) => ({ id, food, qty, unit })),
+        }),
+      ];
     },
     AdjustLot: (s, c) => {
       if (stale(s, c)) return retry(s);
@@ -424,9 +520,23 @@ export class Kitchen extends D.Aggregate("Kitchen", {
 
       const fresh = Arr.filter(additions, (r) => !Arr.some(s.recipes, (x) => x.id === r.id));
 
+      const unknown = unknownFood(
+        s,
+        Arr.flatMap(fresh, (r) => r.ingredients),
+      );
+
+      if (unknown !== undefined) return unknown;
+
       return Arr.map(fresh, (recipe) => new RecipeSaved({ recipe }));
     },
-    SaveRecipe: (s, c) => (stale(s, c) ? retry(s) : [new RecipeSaved({ recipe: c.recipe })]),
+    SaveRecipe: (s, c) => {
+      if (stale(s, c)) return retry(s);
+
+      if (!S.is(K.Recipe.fields.source)(c.recipe.source))
+        return reject(s, "Use a GialloZafferano recipe URL.", "unsupported_recipe_source");
+
+      return unknownFood(s, c.recipe.ingredients) ?? [new RecipeSaved({ recipe: c.recipe })];
+    },
     UpsertFood: (s, c) => (stale(s, c) ? retry(s) : [new FoodUpserted({ entry: c.entry })]),
     SetLeftoverExpiry: (s, c) => {
       if (stale(s, c)) return retry(s);
@@ -449,7 +559,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     RecordOutsideMeal: (s, c) => {
       if (stale(s, c)) return retry(s);
 
-      if (duplicate(s, c.id)) return reject(s, "Already recorded. Use SetPortion.");
+      if (duplicate(s, c.id)) return reject(s, "Already recorded. Use SetPortion.", "duplicate_id");
 
       return [
         new MealRecorded({
@@ -485,20 +595,53 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       ],
     }),
     OrderSaved: (s, e) => ({ ...next(s), orders: replace(s.orders, e.order) }),
-    OrderClosed: (s, e) => ({
-      ...next(s),
-      orders: Arr.filter(s.orders, (x) => x.id !== e.id),
-      closed: [...s.closed, e.id],
-    }),
+    OrderClosed: (s, e) => {
+      const order = Option.getOrUndefined(Arr.findFirst(s.orders, (o) => o.id === e.id));
+
+      // Legacy closures have no delivery details. Never infer them from current stock.
+      const closed = {
+        ...next(s),
+        orders: Arr.filter(s.orders, (x) => x.id !== e.id),
+        closed: [...s.closed, e.id],
+      };
+
+      if (order === undefined || e.received === undefined) return closed;
+
+      return {
+        ...closed,
+        history: Arr.append(s.history ?? [], {
+          order,
+          received: e.received,
+          revision: closed.revision,
+        }),
+      };
+    },
     LotsReceived: (s, e) => ({
       ...next(s),
       lots: [...s.lots, ...e.lots],
       seenLots: [...s.seenLots, ...Arr.map(e.lots, (l) => l.id)],
     }),
-    LotAdjusted: (s, e) => ({
-      ...next(s),
-      lots: Arr.flatMap(s.lots, (l) => (l.id !== e.id ? [l] : e.qty > 0 ? [adjusted(l, e)] : [])),
-    }),
+    LotAdjusted: (s, e) => {
+      const updated = {
+        ...next(s),
+        lots: Arr.flatMap(s.lots, (l) => (l.id !== e.id ? [l] : e.qty > 0 ? [adjusted(l, e)] : [])),
+      };
+
+      if (e.reason !== "waste") return updated;
+      const lot = Option.getOrUndefined(Arr.findFirst(s.lots, (l) => l.id === e.id));
+
+      if (lot === undefined || lot.qty <= e.qty) return updated;
+
+      const loss = {
+        id: lot.id,
+        food: lot.food,
+        unit: lot.unit,
+        qty: lot.qty - e.qty,
+        revision: updated.revision,
+      };
+
+      return { ...updated, waste: Arr.append(s.waste ?? [], loss) };
+    },
     RecipeSaved: (s, e) => ({ ...next(s), recipes: replace(s.recipes, e.recipe) }),
     FoodUpserted: (s, e) => ({
       ...next(s),

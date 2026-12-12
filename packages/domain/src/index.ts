@@ -6,6 +6,7 @@ import * as Effect from "effect/Effect";
 import * as Arr from "effect/Array";
 import { Kitchen } from "./Kitchen.ts";
 import {
+  unmatched,
   daily,
   expired,
   remaining,
@@ -20,12 +21,55 @@ const date = { day: K.Day };
 
 const revision = { revision: S.Int };
 
+const differences = S.Array(S.Struct({ ...K.Quantity.fields, qty: S.Int }));
+
+const History = S.Struct({
+  closedOrders: S.Array(
+    S.Struct({
+      ...K.ClosedOrder.fields,
+      cancelled: S.Boolean,
+      missing: differences,
+      extra: differences,
+    }),
+  ),
+  lotWaste: S.Array(K.LotWaste),
+  portionWaste: S.Array(S.Struct({ ...K.Log.fields, dish: K.Id })),
+});
+
+const history = (s: K.State, food?: string) => {
+  const matches = (item: K.Quantity) => food === undefined || item.food === food;
+
+  const orders = Arr.filter(
+    s.history ?? [],
+    (h) => Arr.some(h.order.items, matches) || Arr.some(h.received, matches),
+  );
+
+  return {
+    closedOrders: Arr.map(orders, (h) => ({
+      ...h,
+      cancelled: h.received.length === 0,
+      missing: unmatched(h.order.items, h.received),
+      extra: unmatched(h.received, h.order.items),
+    })),
+    lotWaste: Arr.filter(s.waste ?? [], matches),
+    portionWaste: Arr.flatMap(s.meals, (m) =>
+      food === undefined || Arr.some(m.ingredients, matches)
+        ? Arr.map(
+            Arr.filter(m.logs, (l) => l.by === "waste" && l.percent > 0),
+            (l) => ({ ...l, dish: m.id }),
+          )
+        : [],
+    ),
+  };
+};
+
 class Inventory extends D.Query(
   "Inventory",
   {
-    input: { ...date, food: S.optionalKey(K.Id) },
+    input: { ...date, food: S.optionalKey(K.Id), includeHistory: S.optionalKey(S.Boolean) },
     success: S.Struct({
       ...revision,
+      history: S.optionalKey(History),
       lots: S.Array(S.Struct({ ...K.Lot.fields, expired: S.Boolean })),
       orders: S.Array(K.Order),
       leftovers: S.Array(K.Balance),
@@ -33,7 +77,7 @@ class Inventory extends D.Query(
   },
   {
     description:
-      "Available and expired lots, open carts/orders and leftovers on day YYYY-MM-DD. Optional exact food slug filters stock. Absent expiry means unknown. Check estimated lots.",
+      "Available and expired lots, open carts/orders and leftovers on day YYYY-MM-DD. Optional exact food slug filters lots, orders and dishes. includeHistory adds all recorded closed orders with missing/extra quantities and waste across dates. Absent expiry means unknown. Check estimated lots.",
   },
 ) {}
 
@@ -151,13 +195,20 @@ export const handlers = Layer.mergeAll(
 
         const leftovers = Arr.filter(
           s.meals,
-          (m) => !m.external && m.day <= q.day && remaining(m) > 0,
+          (m) =>
+            !m.external &&
+            m.day <= q.day &&
+            remaining(m) > 0 &&
+            (q.food === undefined || Arr.some(m.ingredients, (i) => i.food === q.food)),
         );
 
-        return {
+        const inventory = {
           revision: s.revision,
           lots: Arr.map(lots, (l) => ({ ...l, expired: expired(l, q.day) })),
-          orders: s.orders,
+          orders: Arr.filter(
+            s.orders,
+            (o) => q.food === undefined || Arr.some(o.items, (i) => i.food === q.food),
+          ),
           leftovers: Arr.map(leftovers, (m) => {
             const row = {
               dish: m.id,
@@ -171,6 +222,10 @@ export const handlers = Layer.mergeAll(
             return m.expires !== undefined ? { ...row, expires: m.expires } : row;
           }),
         };
+
+        return q.includeHistory === true
+          ? { ...inventory, history: history(s, q.food) }
+          : inventory;
       });
     }),
   ),

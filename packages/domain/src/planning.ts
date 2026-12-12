@@ -18,6 +18,13 @@ export const expired = (lot: { readonly expires?: string }, day: string) =>
 const combine = (items: ReadonlyArray<K.Quantity>) =>
   Arr.map(Arr.dedupeWith(items, same), (x) => ({ food: x.food, unit: x.unit, qty: sum(items, x) }));
 
+export const unmatched = (expected: ReadonlyArray<K.Quantity>, actual: ReadonlyArray<K.Quantity>) =>
+  Arr.filterMap(combine(expected), (line) => {
+    const qty = line.qty - sum(actual, line);
+
+    return qty > 0 ? Result.succeed({ ...line, qty }) : Result.failVoid;
+  });
+
 const available = (s: K.State, day: string) =>
   Arr.filter(s.lots, (l) => !expired(l, day) && l.received <= day);
 
