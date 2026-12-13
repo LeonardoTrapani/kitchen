@@ -1,6 +1,6 @@
 import * as Arr from "effect/Array";
 import { it } from "@effect/vitest";
-import type * as S from "effect/Schema";
+import * as S from "effect/Schema";
 import { expect } from "vite-plus/test";
 import * as Effect from "effect/Effect";
 import { call, local } from "./client.ts";
@@ -59,7 +59,220 @@ const errorText = (part: string) => ({
 const rejected = (code: string) =>
   errorText('"code":"' + code + '","message":"Nothing was written.');
 
+const paper = { household: "scottex", unit: "pc", qty: 1 };
+
+const shopping = "Kitchen_ShoppingList_ask";
+
+const hasContent = S.is(S.Struct({ result: S.Struct({ structuredContent: S.JsonObject }) }));
+
+const content = (body: S.Json) => {
+  if (!hasContent(body)) return expect.fail("Expected MCP structuredContent");
+
+  return body.result.structuredContent;
+};
+
 it.layer(local, { buildPerTest: true, excludeTestServices: true })("Kitchen MCP", (it) => {
+  it.effect("lists household needs, open carts and delayed orders separately for both roles", () =>
+    Effect.gen(function* () {
+      const cart = { id: "cart", stage: "cart", eta: day, items: [paper, paper] };
+
+      const save = {
+        name: "Kitchen_SaveOrder_send",
+        commandId: "paper-cart",
+        input: { order: cart, expectedRevision: 0 },
+      };
+
+      yield* call(save);
+      const replay = yield* call(save);
+      expect(replay).toMatchObject(success({ reply: { revision: 1 } }));
+      const open = yield* call({ name: shopping, input: { day }, as: "coach" });
+      expect(open).toMatchObject(
+        success({ household: [{ household: "scottex", qty: 0, cart: 2, buy: 0 }] }),
+      );
+
+      const ordered = { ...cart, stage: "ordered", eta: "2026-12-14" };
+      yield* call({ name: save.name, input: { order: ordered, expectedRevision: 1 } });
+      const needs = [paper, { ...paper, qty: 2 }];
+      const early = yield* call({ name: shopping, input: { day, needs, neededBy: day } });
+      expect(early).toMatchObject(
+        success({ planned: [], missing: [], household: [{ qty: 3, later: 2, cart: 0, buy: 3 }] }),
+      );
+      const due = yield* call({ name: shopping, input: { day, needs } });
+      expect(due).toMatchObject(success({ household: [{ qty: 3, incoming: 2, buy: 1 }] }));
+    }),
+  );
+
+  it.effect(
+    "receives household goods into history only and keeps nutrition and cooking unchanged",
+    () =>
+      Effect.gen(function* () {
+        const order = {
+          id: "supplies",
+          stage: "ordered",
+          eta: day,
+          items: [paper, { ...paper, household: "uova" }],
+        };
+
+        const options = { name: "Kitchen_GetCookingOptions_ask", input: { day, minutes: 60 } };
+        const recipes = { name: "Kitchen_GetRecipes_ask", input: { id: "cacio" } };
+
+        yield* call(intake);
+        yield* call(dinner);
+        const baseline = yield* call(options);
+        const before = yield* call(recipes);
+        const meals = yield* call(diary);
+        yield* call({ name: "Kitchen_SaveOrder_send", input: { order } });
+        const during = yield* call(options);
+        expect(content(during.body)).toEqual({
+          ...content(baseline.body),
+          revision: 3,
+        });
+
+        const eggs = yield* call({
+          name: shopping,
+          input: { day, needs: [{ food: "uova", unit: "pc", qty: 1 }] },
+        });
+
+        expect(eggs).toMatchObject(success({ missing: [{ food: "uova", incoming: 0, buy: 1 }] }));
+
+        const receive = {
+          name: intake.name,
+          commandId: "supplies-receipt",
+          input: { orderId: order.id, lots: [paper], expectedRevision: 3 },
+        };
+
+        const withLot = yield* call({
+          name: intake.name,
+          input: { orderId: order.id, lots: [{ ...paper, id: "fake-lot", received: day }] },
+        });
+
+        expect(withLot).toMatchObject(errorText("Invalid parameters"));
+
+        yield* call(receive);
+        const repeated = yield* call(receive);
+        expect(repeated).toMatchObject(success({ reply: { revision: 4 } }));
+        const history = yield* call({ ...inventory, input: { day, includeHistory: true } });
+        expect(history).toMatchObject(
+          success({
+            orders: [],
+            lots: [
+              { id: "s", qty: 320 },
+              { id: "p", qty: 50 },
+            ],
+            history: {
+              closedOrders: [
+                {
+                  cancelled: false,
+                  received: [paper],
+                  missing: [{ household: "uova", qty: 1 }],
+                  extra: [],
+                },
+              ],
+            },
+          }),
+        );
+        const after = yield* call(diary);
+        expect(content(after.body)).toEqual({
+          ...content(meals.body),
+          revision: 4,
+        });
+        const unchanged = yield* call(recipes);
+        expect(content(unchanged.body)).toEqual({
+          ...content(before.body),
+          revision: 4,
+        });
+        const foods = yield* call({ name: "Kitchen_GetFoods_ask", input: { food: "scottex" } });
+        expect(foods).toMatchObject(success({ foods: [] }));
+        const list = yield* call({ name: shopping, input: { day } });
+        expect(list).toMatchObject(success({ household: [] }));
+      }),
+  );
+
+  it.effect("receives mixed deliveries atomically, tracking only food lots", () =>
+    Effect.gen(function* () {
+      const order = { id: "mixed", stage: "ordered", eta: day, items: [item, paper, paper] };
+      yield* call({ name: "Kitchen_SaveOrder_send", input: { order } });
+      const sponge = { ...paper, household: "sponge" };
+      const lots = [paper, sponge, ...intake.input.lots];
+
+      const bad = yield* call({
+        name: intake.name,
+        input: {
+          orderId: order.id,
+          lots: [
+            ...lots,
+            { ...item, food: "spagheti", id: "typo", received: day, place: "pantry" },
+          ],
+        },
+      });
+
+      expect(bad).toMatchObject(rejected("unknown_food"));
+      const prior = yield* call(inventory);
+      expect(prior).toMatchObject(success({ revision: 1, lots: [], orders: [order] }));
+      yield* call({ name: intake.name, input: { orderId: order.id, lots, expectedRevision: 1 } });
+      const stock = yield* call({ ...inventory, input: { day, includeHistory: true } });
+      expect(stock).toMatchObject(
+        success({
+          revision: 3,
+          lots: intake.input.lots,
+          orders: [],
+          history: {
+            closedOrders: [{ missing: [paper], extra: [{ food: "pecorino", qty: 100 }, sponge] }],
+          },
+        }),
+      );
+      const result = yield* call(dinner);
+      expect(result).toMatchObject(success({ reply: { whole: { kcal: 845.3 } } }));
+    }),
+  );
+
+  it.effect("rejects food typos, ambiguous items and household ingredients without writing", () =>
+    Effect.gen(function* () {
+      const save = "Kitchen_SaveOrder_send";
+
+      const order = {
+        id: "bad",
+        stage: "cart",
+        eta: day,
+        items: [paper, { ...item, food: "spagheti" }],
+      };
+
+      const bad = yield* call({ name: save, input: { order } });
+      expect(bad).toMatchObject(rejected("unknown_food"));
+
+      const both = yield* call({
+        name: save,
+        input: { order: { ...order, items: [{ ...paper, food: "uova" }] } },
+      });
+
+      expect(both).toMatchObject(conflict);
+
+      const standalone = yield* call({
+        name: intake.name,
+        input: { lots: [paper, ...intake.input.lots] },
+      });
+
+      expect(standalone).toMatchObject(rejected("invalid_change"));
+      const ingredients = [item, paper];
+
+      const recipe = {
+        id: "bad",
+        title: "Test",
+        source: "https://ricette.giallozafferano.it/test",
+        minutes: 5,
+        rating: 5,
+        ingredients,
+      };
+
+      const saved = yield* call({ name: "Kitchen_SaveRecipe_send", input: { recipe } });
+      expect(saved).toMatchObject(rejected("non_food_item"));
+      const cooked = yield* call({ ...dinner, input: { ...dinner.input, ingredients } });
+      expect(cooked).toMatchObject(rejected("non_food_item"));
+      const stock = yield* call(inventory);
+      expect(stock).toMatchObject(success({ revision: 0, orders: [], lots: [] }));
+    }),
+  );
+
   it.effect("rejects unknown food before any stock, order, recipe or meal is written", () =>
     Effect.gen(function* () {
       const bad = { ...item, food: "mystery" };

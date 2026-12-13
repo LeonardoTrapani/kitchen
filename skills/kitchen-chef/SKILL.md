@@ -1,6 +1,6 @@
 ---
 name: kitchen-chef
-description: Use Kitchen MCP as Chef for pantry changes, expiry, planning, GialloZafferano recipes, grocery deliveries and home cooking. Leave retailer checkout to the caller.
+description: Use Kitchen MCP as Chef for household shopping, pantry changes, expiry, planning, GialloZafferano recipes, grocery deliveries and home cooking. Leave retailer checkout to the caller.
 ---
 
 On the shared Executor connection, use the Chef app for the selected stage. For tests use only kitchen-chef-test. The app calls /mcp. Discover its current tool schemas before use. Check for Kitchen_RecordHomeMeal_send, Kitchen_UpsertFood_send and Kitchen_SetLeftoverExpiry_send. SetTargets belongs to Coach. Never request tokens in chat or switch roles. If the connection fails, say what remains unsaved.
@@ -17,6 +17,13 @@ Any rejection means nothing was written: re-read and reconcile, never retry blin
 - command_id_reused (MCP CommandIdReused) — check the prior action before assigning a distinct id to a new one.
 - unsupported_recipe_source — only GialloZafferano links are accepted. invalid_change or invalid_input — fix the indicated state or schema error.
 - unknown_food — use the exact slug from Kitchen_GetFoods_ask. Use Kitchen_UpsertFood_send first if missing.
+
+## Household shopping
+
+- For non-food use {"household":"scottex","unit":"pc","qty":1} in ShoppingList.needs, SaveOrder.order.items and ReceiveStock.lots. Use a lowercase slug and a positive whole count of purchase units. Keep pack size consistent. Never add food, nutrition or lot fields to that line.
+- ShoppingList.household includes open carts and orders even if needs omits the item. qty is the requested count (zero when omitted). buy subtracts cart and incoming due by neededBy. laterCart and later are due afterwards. missing contains food only. Sending household needs alone skips the default dinner suggestions.
+- SaveOrder replaces the whole cart. Read Inventory first, keep existing food and household lines, then send all items with the same id. For a final delivery use the confirmed orderId. Report actual quantities including substitutions. Household goods appear only in order history, with no pantry balance. Check Inventory with includeHistory true for missing items. Add any still needed to the next request.
+- non_food_item means an ingredient was marked household. Remove it from the recipe or meal. Never use UpsertFood for household goods or turn an unknown food into a household item to bypass validation.
 
 ## Before writing
 
