@@ -38,11 +38,32 @@ export const Nutrition = S.Struct({ ...Macros.fields, source: Text });
 
 export type Nutrition = typeof Nutrition.Type;
 
-export const Quantity = S.Struct({ food: Id, unit: S.Literals(["g", "ml", "pc"]), qty: Positive });
+export const Quantity = S.Struct({
+  food: Id,
+  household: S.optionalKey(S.Never),
+  unit: S.Literals(["g", "ml", "pc"]),
+  qty: Positive,
+});
 
 export type Quantity = typeof Quantity.Type;
 
 export const Lines = S.NonEmptyArray(Quantity).check(S.isMaxLength(80));
+
+export const Household = S.Struct({
+  household: Id,
+  unit: S.Literal("pc"),
+  qty: Positive,
+  food: S.optionalKey(S.Never),
+  nutrition: S.optionalKey(S.Never),
+});
+
+export type Household = typeof Household.Type;
+
+export const ShoppingLine = S.Union([Quantity, Household]);
+
+export type ShoppingLine = typeof ShoppingLine.Type;
+
+export const ShoppingLines = S.NonEmptyArray(ShoppingLine).check(S.isMaxLength(80));
 
 export const Place = S.Literals(["pantry", "fridge", "freezer"]);
 
@@ -59,10 +80,23 @@ export const Lot = S.Struct({
 
 export type Lot = typeof Lot.Type;
 
+export const DeliveryItem = S.Union([
+  Lot,
+  S.Struct({
+    ...Household.fields,
+    id: S.optionalKey(S.Never),
+    place: S.optionalKey(S.Never),
+    received: S.optionalKey(S.Never),
+    opened: S.optionalKey(S.Never),
+    expires: S.optionalKey(S.Never),
+    estimated: S.optionalKey(S.Never),
+  }),
+]);
+
 export const Order = S.Struct({
   id: Id,
   eta: Day,
-  items: Lines,
+  items: ShoppingLines,
   stage: S.Literals(["cart", "ordered"]),
 });
 
@@ -166,9 +200,11 @@ export const LeftoverExpiry = { dish: Id, expires: S.NullOr(Day) };
 
 export const DeliveryLine = S.Struct({ ...Quantity.fields, id: Id });
 
+export const ReceivedLine = S.Union([DeliveryLine, Household]);
+
 export const ClosedOrder = S.Struct({
   order: Order,
-  received: S.Array(DeliveryLine),
+  received: S.Array(ReceivedLine),
   revision: S.Int,
 });
 
@@ -196,6 +232,16 @@ export const Shortage = S.Struct({
   incoming: S.Int,
   later: S.Int,
   cart: S.Int,
+  buy: S.Int,
+});
+
+export const HouseholdPlan = S.Struct({
+  ...Household.fields,
+  qty: S.Int,
+  incoming: S.Int,
+  later: S.Int,
+  cart: S.Int,
+  laterCart: S.Int,
   buy: S.Int,
 });
 

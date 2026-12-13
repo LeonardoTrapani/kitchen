@@ -18,6 +18,10 @@ Any rejection means nothing was written: re-read and reconcile, never retry blin
 - unsupported_recipe_source — only GialloZafferano links are accepted. invalid_change or invalid_input — fix the indicated state or schema error.
 - unknown_food — use the exact slug from Kitchen_GetFoods_ask. Ask Chef to use Kitchen_UpsertFood_send first if missing. Only Chef can use Kitchen_SetLeftoverExpiry_send to correct confirmed leftover dates.
 
+## Reading shared shopping data
+
+ShoppingList.missing contains food. ShoppingList.household and order lines marked household contain non-food purchase counts only. Ignore them for meals, macros and pantry balances. Refer shopping to Chef. A non_food_item rejection means Chef must remove the household line from the ingredients.
+
 ## Set the plan
 
 Agree daily kcal and grams of protein, carbs and fat with the user. Read Diary for the effective Milan day. Confirm any missing values. If an update is needed, use Kitchen_SetTargets_send with a stable commandId and input containing expectedRevision, effectiveFrom and target with kcal, protein, carbs and fat. Read Diary again to verify. The plan lasts until the next dated change. The same start date replaces that entry. A null target clears it from that day. Never resubmit the plan for every meal.

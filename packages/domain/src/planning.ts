@@ -18,12 +18,90 @@ export const expired = (lot: { readonly expires?: string }, day: string) =>
 const combine = (items: ReadonlyArray<K.Quantity>) =>
   Arr.map(Arr.dedupeWith(items, same), (x) => ({ food: x.food, unit: x.unit, qty: sum(items, x) }));
 
-export const unmatched = (expected: ReadonlyArray<K.Quantity>, actual: ReadonlyArray<K.Quantity>) =>
-  Arr.filterMap(combine(expected), (line) => {
-    const qty = line.qty - sum(actual, line);
+export const isFood = (line: K.ShoppingLine): line is K.Quantity => line.food !== undefined;
+
+const householdCounts = (lines: ReadonlyArray<K.ShoppingLine>) => {
+  const counts = new Map<string, number>();
+
+  for (const line of lines) {
+    if (line.household !== undefined)
+      counts.set(line.household, (counts.get(line.household) ?? 0) + line.qty);
+  }
+
+  return counts;
+};
+
+export const unmatched = (
+  expected: ReadonlyArray<K.ShoppingLine>,
+  actual: ReadonlyArray<K.ShoppingLine>,
+) => {
+  const received = Arr.filter(actual, isFood);
+
+  const food = Arr.filterMap(combine(Arr.filter(expected, isFood)), (line) => {
+    const qty = line.qty - sum(received, line);
 
     return qty > 0 ? Result.succeed({ ...line, qty }) : Result.failVoid;
   });
+
+  const delivered = householdCounts(actual);
+
+  const household = Arr.filterMap(householdCounts(expected), ([item, count]) => {
+    const qty = count - (delivered.get(item) ?? 0);
+
+    return qty > 0
+      ? Result.succeed({ household: item, unit: "pc" as const, qty })
+      : Result.failVoid;
+  });
+
+  return [...food, ...household];
+};
+
+export const householdPlan = (
+  s: K.State,
+  needs: ReadonlyArray<K.ShoppingLine>,
+  neededBy?: string,
+) => {
+  const requested = householdCounts(needs);
+
+  const totals = (stage: K.Order["stage"], delayed: boolean) =>
+    householdCounts(
+      Arr.flatMap(s.orders, (order) => {
+        const later = neededBy !== undefined && order.eta > neededBy;
+
+        return order.stage === stage && later === delayed ? order.items : [];
+      }),
+    );
+
+  const carts = totals("cart", false);
+  const ordered = totals("ordered", false);
+  const late = totals("ordered", true);
+  const lateCarts = totals("cart", true);
+
+  const ids = Arr.dedupe([
+    ...requested.keys(),
+    ...carts.keys(),
+    ...ordered.keys(),
+    ...late.keys(),
+    ...lateCarts.keys(),
+  ]);
+
+  return Arr.map(ids, (household) => {
+    const qty = requested.get(household) ?? 0;
+    const incoming = ordered.get(household) ?? 0;
+    const cart = carts.get(household) ?? 0;
+
+    return {
+      household,
+      unit: "pc" as const,
+      qty,
+      incoming,
+      cart,
+      later: late.get(household) ?? 0,
+      laterCart: lateCarts.get(household) ?? 0,
+      buy: Math.max(0, qty - incoming - cart),
+    };
+  });
+};
 
 const available = (s: K.State, day: string) =>
   Arr.filter(s.lots, (l) => !expired(l, day) && l.received <= day);
@@ -37,16 +115,20 @@ export const shortages = (
   const stock = available(s, day);
 
   const pending = (stage: K.Order["stage"]) =>
-    Arr.flatMap(s.orders, (o) => (o.stage === stage ? o.items : []));
+    Arr.flatMap(s.orders, (o) => (o.stage === stage ? Arr.filter(o.items, isFood) : []));
 
   const ordered = Arr.flatMap(s.orders, (o) =>
-    o.stage === "ordered" && (neededBy === undefined || o.eta <= neededBy) ? o.items : [],
+    o.stage === "ordered" && (neededBy === undefined || o.eta <= neededBy)
+      ? Arr.filter(o.items, isFood)
+      : [],
   );
 
   const allOrders = pending("ordered");
 
   const cart = Arr.flatMap(s.orders, (o) =>
-    o.stage === "cart" && (neededBy === undefined || o.eta <= neededBy) ? o.items : [],
+    o.stage === "cart" && (neededBy === undefined || o.eta <= neededBy)
+      ? Arr.filter(o.items, isFood)
+      : [],
   );
 
   return Arr.filterMap(combine(items), (item) => {

@@ -6,6 +6,7 @@ import * as K from "@kitchen/contracts";
 import {
   allocate,
   expired,
+  isFood,
   foodTable,
   nutritionOf,
   remaining,
@@ -22,6 +23,7 @@ const Reason = S.Literals([
   "duplicate_id",
   "unsupported_recipe_source",
   "unknown_food",
+  "non_food_item",
   "invalid_change",
 ]);
 
@@ -64,6 +66,19 @@ const unknownFood = (s: K.State, lines: ReadonlyArray<K.Quantity>) => {
   });
 };
 
+const checkIngredients = (s: K.State, lines?: typeof K.ShoppingLines.Type) => {
+  if (lines === undefined) return reject(s, "Specify recipe or ingredients.");
+
+  if (!S.is(K.Lines)(lines))
+    return reject(
+      s,
+      "Household items cannot be ingredients. Use only food lines from GetFoods.",
+      "non_food_item",
+    );
+
+  return unknownFood(s, lines) ?? lines;
+};
+
 const stale = (s: K.State, c: { readonly expectedRevision?: number }) =>
   c.expectedRevision !== undefined && c.expectedRevision !== s.revision;
 
@@ -103,13 +118,13 @@ class SaveOrder extends D.Command(
   { ...base, input: { ...K.Change, order: K.Order }, events: [OrderSaved] },
   {
     description:
-      "Replace a cart or confirm it as ordered. Use a stable order id. Neither stage adds stock. Use commandId on retries.",
+      "Replace a cart or confirm it as ordered. Each item is {food,qty,unit} from GetFoods or {household,qty,unit:pc} for non-food, e.g. scottex. Send all lines. Neither stage adds stock.",
   },
 ) {}
 
 class OrderClosed extends D.Event("OrderClosed", {
   id: K.Id,
-  received: K.DeliveryLine.pipe(S.Array, S.optionalKey),
+  received: K.ReceivedLine.pipe(S.Array, S.optionalKey),
 }) {}
 
 class LotsReceived extends D.Event("LotsReceived", { lots: S.NonEmptyArray(K.Lot) }) {}
@@ -120,14 +135,14 @@ class ReceiveStock extends D.Command(
     ...base,
     input: {
       ...K.Change,
-      lots: S.NonEmptyArray(K.Lot).check(S.isMaxLength(80)),
+      lots: S.NonEmptyArray(K.DeliveryItem).check(S.isMaxLength(80)),
       orderId: S.optionalKey(K.Id),
     },
     events: [LotsReceived, OrderClosed],
   },
   {
     description:
-      "Record a gift, receipt or actual final delivery in one call. orderId closes the full order even for missing/substituted goods. Use unique lot ids. Nutrition per 100 g/ml or per piece. Dates YYYY-MM-DD. Omit unknown expiry. Empty delivery: CancelOrder. Food ids: lowercase slugs.",
+      "Record a gift, receipt or actual final delivery in one call. orderId closes the full order even for missing/substituted goods. Non-food {household,qty,unit:pc} requires orderId, appears in delivery history only. Use unique food lot ids. Nutrition per 100 g/ml or per piece. Dates YYYY-MM-DD. Omit unknown expiry. Empty delivery: CancelOrder. Food ids: lowercase slugs.",
   },
 ) {}
 
@@ -167,12 +182,15 @@ class SaveRecipe extends D.Command(
   "SaveRecipe",
   {
     ...base,
-    input: { ...K.Change, recipe: S.Struct({ ...K.Recipe.fields, source: S.String }) },
+    input: {
+      ...K.Change,
+      recipe: S.Struct({ ...K.Recipe.fields, ingredients: K.ShoppingLines, source: S.String }),
+    },
     events: [RecipeSaved],
   },
   {
     description:
-      "Save or replace a GialloZafferano recipe including source link, quantities for one personal serving, equipment and rating 0–10.",
+      "Save or replace a GialloZafferano recipe including source link, quantities for one personal serving, equipment and rating 0–10. Food ingredients only.",
   },
 ) {}
 
@@ -215,7 +233,7 @@ class RecordHomeMeal extends D.Command(
       day: K.Day,
       title: K.Text,
       recipe: S.optionalKey(K.Id),
-      ingredients: S.optionalKey(K.Lines),
+      ingredients: S.optionalKey(K.ShoppingLines),
       percent: K.Amount,
       expires: S.optionalKey(K.Day),
       nutrition: S.optionalKey(K.Nutrition),
@@ -224,7 +242,7 @@ class RecordHomeMeal extends D.Command(
   },
   {
     description:
-      "Cook once. Use a shared day-slot-dish id, e.g. 2026-12-12-dinner-pasta. Use recipe id or full raw ingredients (overrides recipe). Consume oldest expiry first. percent eaten by me, 0 for prep. Optional nutrition is for whole dish. First log id equals dish id.",
+      "Cook once. Use a shared day-slot-dish id, e.g. 2026-12-12-dinner-pasta. Use recipe id or full raw food ingredients (overrides recipe). Consume oldest expiry first. percent eaten by me, 0 for prep. Optional nutrition is for whole dish. First log id equals dish id.",
   },
 ) {}
 
@@ -303,13 +321,9 @@ const record = (s: K.State, c: RecordHomeMeal) => {
 
   if (c.recipe !== undefined && recipe === undefined)
     return reject(s, "Unknown recipe. Check GetRecipes.");
-  const ingredients = c.ingredients ?? recipe?.ingredients;
+  const ingredients = checkIngredients(s, c.ingredients ?? recipe?.ingredients);
 
-  if (ingredients === undefined) return reject(s, "Specify recipe or ingredients.");
-
-  const unknown = unknownFood(s, ingredients);
-
-  if (unknown !== undefined) return unknown;
+  if (S.is(Conflict)(ingredients)) return ingredients;
 
   if (c.percent > 100) return reject(s, "Portions exceed 100%.", "portion_over_100");
 
@@ -449,7 +463,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     SaveOrder: (s, c) => {
       if (stale(s, c)) return retry(s);
 
-      const unknown = unknownFood(s, c.order.items);
+      const unknown = unknownFood(s, Arr.filter(c.order.items, isFood));
 
       if (unknown !== undefined) return unknown;
 
@@ -473,30 +487,39 @@ export class Kitchen extends D.Aggregate("Kitchen", {
     ReceiveStock: (s, c) => {
       if (stale(s, c)) return retry(s);
 
-      const unknown = unknownFood(s, c.lots);
+      const lots = Arr.filter(c.lots, (line) => line.food !== undefined);
+      const unknown = unknownFood(s, lots);
 
       if (unknown !== undefined) return unknown;
 
-      if (Arr.findFirst(c.lots, invalidDates).pipe(Option.isSome))
+      if (c.orderId === undefined && lots.length !== c.lots.length)
+        return reject(
+          s,
+          "Household deliveries require an orderId. They are recorded in history only.",
+        );
+
+      if (Arr.some(lots, invalidDates))
         return reject(s, "Opening or expiry precedes receipt. Check lot dates.");
-      const ids = Arr.map(c.lots, (l) => l.id);
+      const ids = Arr.map(lots, (l) => l.id);
 
       if (Arr.dedupe(ids).length !== ids.length || Arr.some(ids, (id) => s.seenLots.includes(id)))
         return reject(s, "Lot id already received. Use AdjustLot for corrections.", "duplicate_id");
-      const received = new LotsReceived({ lots: c.lots });
 
-      if (c.orderId === undefined) return [received];
+      const events = Arr.isArrayNonEmpty(lots) ? [new LotsReceived({ lots })] : [];
+
+      if (c.orderId === undefined) return events;
 
       if (!Arr.some(s.orders, (o) => o.id === c.orderId && o.stage === "ordered"))
         return reject(s, "Expected an open confirmed order. Check Inventory before retrying.");
 
-      return [
-        received,
-        new OrderClosed({
-          id: c.orderId,
-          received: Arr.map(c.lots, ({ id, food, qty, unit }) => ({ id, food, qty, unit })),
-        }),
-      ];
+      const received = Arr.map(c.lots, (line) => {
+        if (line.household !== undefined) return line;
+        const { id, food, qty, unit } = line;
+
+        return { id, food, qty, unit };
+      });
+
+      return [...events, new OrderClosed({ id: c.orderId, received })];
     },
     AdjustLot: (s, c) => {
       if (stale(s, c)) return retry(s);
@@ -535,7 +558,11 @@ export class Kitchen extends D.Aggregate("Kitchen", {
       if (!S.is(K.Recipe.fields.source)(c.recipe.source))
         return reject(s, "Use a GialloZafferano recipe URL.", "unsupported_recipe_source");
 
-      return unknownFood(s, c.recipe.ingredients) ?? [new RecipeSaved({ recipe: c.recipe })];
+      const ingredients = checkIngredients(s, c.recipe.ingredients);
+
+      if (S.is(Conflict)(ingredients)) return ingredients;
+
+      return [new RecipeSaved({ recipe: { ...c.recipe, ingredients } })];
     },
     UpsertFood: (s, c) => (stale(s, c) ? retry(s) : [new FoodUpserted({ entry: c.entry })]),
     SetLeftoverExpiry: (s, c) => {

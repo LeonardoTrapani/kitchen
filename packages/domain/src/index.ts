@@ -6,6 +6,8 @@ import * as Effect from "effect/Effect";
 import * as Arr from "effect/Array";
 import { Kitchen } from "./Kitchen.ts";
 import {
+  householdPlan,
+  isFood,
   unmatched,
   daily,
   expired,
@@ -21,7 +23,12 @@ const date = { day: K.Day };
 
 const revision = { revision: S.Int };
 
-const differences = S.Array(S.Struct({ ...K.Quantity.fields, qty: S.Int }));
+const differences = S.Array(
+  S.Union([
+    S.Struct({ ...K.Quantity.fields, qty: S.Int }),
+    S.Struct({ ...K.Household.fields, qty: S.Int }),
+  ]),
+);
 
 const History = S.Struct({
   closedOrders: S.Array(
@@ -37,7 +44,7 @@ const History = S.Struct({
 });
 
 const history = (s: K.State, food?: string) => {
-  const matches = (item: K.Quantity) => food === undefined || item.food === food;
+  const matches = (item: K.ShoppingLine) => food === undefined || item.food === food;
 
   const orders = Arr.filter(
     s.history ?? [],
@@ -133,20 +140,21 @@ class ShoppingList extends D.Query(
   {
     input: {
       ...date,
-      needs: S.optionalKey(K.Lines),
+      needs: S.optionalKey(K.ShoppingLines),
       recipes: S.optionalKey(S.NonEmptyArray(K.Id).check(S.isMaxLength(20))),
       neededBy: S.optionalKey(K.Day),
     },
     success: S.Struct({
       ...revision,
       missing: S.Array(K.Shortage),
+      household: S.Array(K.HouseholdPlan),
       unknownRecipes: S.Array(K.Id),
       planned: S.Array(K.Id),
     }),
   },
   {
     description:
-      "Plan one serving per recipe id plus extra needs. Without either, plan the three highest-rated recipes. qty is shortage now. buy deducts carts and orders due by neededBy (default all). Check unknownRecipes.",
+      "Plan one serving per recipe plus needs. Defaults to three recipes. Use {household,unit:pc,qty} for non-food. missing covers food only. household lists needs and open lines separately, qty requested (zero if omitted), buy deducts carts and orders due by neededBy. Check unknownRecipes.",
   },
 ) {}
 
@@ -305,13 +313,14 @@ export const handlers = Layer.mergeAll(
 
         const extra = q.needs ?? [];
 
-        const items = [...Arr.flatMap(planned, (r) => r.ingredients), ...extra];
+        const items = [...Arr.flatMap(planned, (r) => r.ingredients), ...Arr.filter(extra, isFood)];
 
         return {
           revision: s.revision,
           planned: Arr.map(planned, (r) => r.id),
           unknownRecipes,
           missing: shortages(s, q.day, items, q.neededBy),
+          household: householdPlan(s, extra, q.neededBy),
         };
       });
     }),
