@@ -305,13 +305,6 @@ const dishReceipt = (s: K.State) => {
 const duplicate = (s: K.State, id: string) =>
   Arr.some(s.meals, (m) => m.id === id || Arr.some(m.logs, (l) => l.id === id));
 
-const logFor = (id: string, day: string, percent: number): K.Log => ({
-  id,
-  day,
-  percent,
-  by: "me",
-});
-
 const record = (s: K.State, c: RecordHomeMeal) => {
   if (stale(s, c)) return retry(s);
 
@@ -366,7 +359,7 @@ const record = (s: K.State, c: RecordHomeMeal) => {
     title: c.title,
     day: c.day,
     ingredients,
-    logs: [logFor(c.id, c.day, c.percent)],
+    logs: [{ id: c.id, day: c.day, percent: c.percent, by: "me" }],
     external: false,
     ...nutrients,
   });
@@ -596,7 +589,7 @@ export class Kitchen extends D.Aggregate("Kitchen", {
             day: c.day,
             nutrition: c.nutrition,
             external: true,
-            logs: [logFor(c.id, c.day, 100)],
+            logs: [{ id: c.id, day: c.day, percent: 100, by: "me" }],
             ingredients: [],
           },
           used: [],
