@@ -33,13 +33,13 @@ The local state path is `.alchemy/state/Kitchen/test`. Keep it private. Do not c
 
 ```sh
 umask 077
-unset CHEF_TOKEN COACH_TOKEN ALCHEMY_STAGE ALCHEMY_PROFILE
+unset CHEF_TOKEN COACH_TOKEN DASHBOARD_PASSWORD ALCHEMY_STAGE ALCHEMY_PROFILE
 test -s "$HOME/.config/kitchen/test.env" || exit 1
 pnpm ready
 pnpm exec alchemy deploy --stage test --profile personal-default --env-file "$HOME/.config/kitchen/test.env" --dry-run
 ```
 
-Check the plan and physical names. Only test resources may change. Run the same command without `--dry-run` and inspect the confirmation. Never adopt an existing resource. Check that the Worker has local Durable Object bindings, different namespace IDs from production and two secret bindings. Verify 401 with anonymous requests and swapped test credentials. If the origin changes, update the pinned host in the seeder and test adapters before use.
+Check the plan and physical names. Only test resources may change. Run the same command without `--dry-run` and inspect the confirmation. Never adopt an existing resource. Check that the Worker has local Durable Object bindings, different namespace IDs from production and two secret bindings, or three when the test env file sets the optional `DASHBOARD_PASSWORD`. Verify 401 with anonymous requests and swapped test credentials, including `/dashboard` with a role token. If the origin changes, update the pinned host in the seeder and test adapters before use.
 
 ```sh
 python3 tools/seed-foods.py

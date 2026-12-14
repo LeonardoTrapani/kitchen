@@ -198,6 +198,9 @@ catalogs:
     '@effect/tsgo':
       specifier: 0.73.7
       version: 0.73.7
+    '@effect/ui':
+      specifier: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
+      version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
     '@effect/vitest':
       specifier: 4.2.0
       version: 4.2.0
@@ -329,6 +332,12 @@ importers:
       '@alchemy.run/domain':
         specifier: 'catalog:'
         version: 2.0.0-beta.88(@alchemy.run/cloudflare@2.0.0-beta.88(@cloudflare/workers-types@5.20261203.1)(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@types/node@26.6.11)(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)(typescript@6.0.3))(@distilled.cloud/cloudflare@1.0.0-rc.23(effect@4.2.0))(alchemy@2.0.0-beta.88(@effect/platform-node@4.2.0(effect@4.2.0)(redis@6.4.0))(@voidzero-dev/vite-plus-core@8.3.8001(@types/node@26.6.11)(jiti@2.7.0)(typescript@6.0.3)(yaml@2.9.1))(effect@4.2.0)(ws@8.23.1))(effect@4.2.0)
+      '@effect/ui':
+        specifier: 'catalog:'
+        version: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.2.0)
+      '@kitchen/contracts':
+        specifier: workspace:*
+        version: link:../../packages/contracts
       '@kitchen/domain':
         specifier: workspace:*
         version: link:../../packages/domain
@@ -691,6 +700,12 @@ packages:
   '@effect/tsgo@0.73.7':
     resolution: {integrity: sha512-Ks+JDKKrQxhV370MX/AZyBwX+/zUScIHBZ0n4rbS2/bwTcpCPga+9H5yNKX+uOMMUwreH7GFnBka0iZKqkRbfw==}
     hasBin: true
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4':
+    resolution: {integrity: sha512-HpNxFSE0KR1OJPRHcv/4KF2TcrkxW6c8GThRN5LbcZERwKtzebXWeCw3HP4BxfLT3gygkWdSHQld/z9gtJ0WwA==, tarball: https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4}
+    version: 0.0.0
+    peerDependencies:
+      effect: ^4.1.4
 
   '@effect/vitest@4.2.0':
     resolution: {integrity: sha512-Aifs7PrGY+6tSYrUjHsnWsdA/DY3RmPiwom0kIbF4U7pf3KwVPe5OllrBhUTQabdFiS4+trc76rPbPEwQBWIfA==}
@@ -3228,6 +3243,10 @@ snapshots:
       '@effect/tsgo-linux-x64': 0.73.7
       '@effect/tsgo-win32-arm64': 0.73.7
       '@effect/tsgo-win32-x64': 0.73.7
+
+  '@effect/ui@https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4(effect@4.2.0)':
+    dependencies:
+      effect: 4.2.0
 
   '@effect/vitest@4.2.0(effect@4.2.0)(vitest@5.1.1)':
     dependencies:

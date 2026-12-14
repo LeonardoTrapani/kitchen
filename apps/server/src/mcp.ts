@@ -9,6 +9,7 @@ import * as HttpRouter from "effect/http/HttpRouter";
 import * as Effect from "effect/Effect";
 import * as Redacted from "effect/Redacted";
 import * as Config from "effect/Config";
+import { dashboardRoute } from "./dashboard/route.ts";
 
 const endpoint = (path: "/mcp" | "/coach", expose: ReadonlyArray<Tool>) =>
   DomainAi.toMcp(KitchenApi, { expose }).pipe(
@@ -37,10 +38,14 @@ export const kitchenHandler = Effect.gen(function* () {
   // Independent registries prevent a tool registered for Chef leaking to Coach.
   const forChef = yield* HttpRouter.toHttpEffect(chefRoutes);
   const forCoach = yield* HttpRouter.toHttpEffect(coachRoutes);
+  const dashboard = yield* dashboardRoute([chef, coach]);
 
   const fetch = Effect.gen(function* () {
     const request = yield* HttpServerRequest.HttpServerRequest;
     const path = new URL(request.url, "https://localhost").pathname;
+
+    if (path === "/dashboard") return yield* dashboard.serve;
+
     const token = path === "/mcp" ? chef : coach;
 
     if (

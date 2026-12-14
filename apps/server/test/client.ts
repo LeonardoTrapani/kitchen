@@ -10,20 +10,37 @@ import * as Layer from "effect/Layer";
 import * as ConfigProvider from "effect/ConfigProvider";
 import * as Redacted from "effect/Redacted";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Digest from "effect/crypto/Digest";
 import * as HttpServerRequest from "effect/http/HttpServerRequest";
 import * as HttpServerResponse from "effect/http/HttpServerResponse";
 import * as S from "effect/Schema";
 import * as Str from "effect/String";
+import * as Base64 from "effect/encoding/Base64";
 import { kitchenHandler } from "../src/mcp.ts";
 
-const env = { CHEF_TOKEN: Str.repeat("chef", 10), COACH_TOKEN: Str.repeat("coach", 10) };
+export const password = Str.repeat("dash", 10);
+
+export const tokens = {
+  CHEF_TOKEN: Str.repeat("chef", 10),
+  COACH_TOKEN: Str.repeat("coach", 10),
+};
+
+/** Role tokens plus an optional dashboard secret. Omit it to model an existing deployment. */
+export const configWith = (dashboardPassword?: string) =>
+  ConfigProvider.fromEnv({
+    env:
+      dashboardPassword === undefined
+        ? tokens
+        : { ...tokens, DASHBOARD_PASSWORD: dashboardPassword },
+  });
 
 export const local = Layer.mergeAll(
   KitchenModel.layer(handlers).pipe(Layer.provide(D.InMemory)),
   RuntimeContext.phantom,
   SecureRandom.layerWebCrypto,
+  Digest.layerWebCrypto,
   Http.Platform,
-  ConfigProvider.layer(ConfigProvider.fromEnv({ env })),
+  ConfigProvider.layer(configWith(password)),
 );
 
 const protocol = "2026-07-28";
@@ -44,7 +61,7 @@ export const call = Effect.fn("mcp.call")(function* (line: typeof RequestLine.Ty
   const path = actor === "coach" ? "/coach" : "/mcp";
 
   const bearer = Redacted.make(
-    actor === "invalid" ? "bad" : env[actor === "coach" ? "COACH_TOKEN" : "CHEF_TOKEN"],
+    actor === "invalid" ? "bad" : tokens[actor === "coach" ? "COACH_TOKEN" : "CHEF_TOKEN"],
   );
 
   const method = list ? "tools/list" : "tools/call";
@@ -91,4 +108,30 @@ export const call = Effect.fn("mcp.call")(function* (line: typeof RequestLine.Ty
   if (data === "") return { status: web.status, body: {} };
 
   return { status: web.status, body: yield* S.decodeEffect(json)(data) };
+}, Effect.scoped);
+
+export const basic = (secret: string) => "Basic " + Base64.encode("kitchen:" + secret);
+
+/** Requests /dashboard. An empty authorization sends no header. */
+export const dashboard = Effect.fn("dashboard.get")(function* (
+  authorization: string,
+  method: "GET" | "POST",
+) {
+  const { fetch: handler } = yield* kitchenHandler;
+
+  const headers: Record<string, string> = authorization === "" ? {} : { authorization };
+
+  const request = new Request("https://kitchen.example/dashboard", { method, headers });
+
+  const result = yield* handler.pipe(
+    Effect.provideService(HttpServerRequest.HttpServerRequest, HttpServerRequest.fromWeb(request)),
+  );
+
+  const web = HttpServerResponse.toWeb(result);
+
+  return {
+    status: web.status,
+    headers: web.headers,
+    body: yield* Effect.promise(() => web.text()),
+  };
 }, Effect.scoped);

@@ -6,6 +6,7 @@ import * as Config from "effect/Config";
 import * as Effect from "effect/Effect";
 import * as Layer from "effect/Layer";
 import * as SecureRandom from "effect/crypto/SecureRandom";
+import * as Digest from "effect/crypto/Digest";
 import { kitchenHandler } from "./mcp.ts";
 
 export default class KitchenWorker extends Cloudflare.Worker<KitchenWorker>()(
@@ -24,7 +25,7 @@ export default class KitchenWorker extends Cloudflare.Worker<KitchenWorker>()(
     );
 
     const services = yield* Layer.build(
-      Layer.mergeAll(model, Http.Platform, SecureRandom.layerWebCrypto),
+      Layer.mergeAll(model, Http.Platform, SecureRandom.layerWebCrypto, Digest.layerWebCrypto),
     );
 
     const { fetch: handler } = yield* kitchenHandler.pipe(Effect.provide(services), Effect.orDie);
