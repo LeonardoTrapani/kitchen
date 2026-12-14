@@ -309,3 +309,45 @@ export const MealReceipt = {
   remaining: Percent,
   whole: S.optionalKey(Nutrition),
 };
+
+export const IntakeStatus = S.Literals(["upcoming", "none", "partial", "complete"]);
+
+export const DayNutrition = S.Struct({
+  day: Day,
+  status: IntakeStatus,
+  totals: Macros,
+  target: S.optionalKey(DailyTarget),
+});
+
+export const StockLot = S.Struct({ ...Lot.fields, expired: S.Boolean, expiring: S.Boolean });
+
+export const LowStock = S.Struct({
+  ...Quantity.fields,
+  serving: Positive,
+  recipes: S.NonEmptyArray(Id),
+});
+
+export const Dashboard = S.Struct({
+  day: Day,
+  revision: S.Int,
+  today: Daily,
+  week: S.Struct({
+    days: S.Array(DayNutrition),
+    totals: Macros,
+    target: S.optionalKey(Macros),
+  }),
+  cook: S.Struct({ ready: S.Array(Choice), nearMiss: S.Array(Choice) }),
+  shopping: S.Struct({
+    planned: S.Array(S.Struct({ id: Id, title: Text })),
+    missing: S.Array(Shortage),
+    household: S.Array(HouseholdPlan),
+    orders: S.Array(Order),
+  }),
+  inventory: S.Struct({
+    lots: S.Array(StockLot),
+    low: S.Array(LowStock),
+    leftovers: S.Array(Balance),
+  }),
+});
+
+export type Dashboard = typeof Dashboard.Type;

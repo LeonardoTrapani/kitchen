@@ -11,6 +11,8 @@ catalog:
   "@alchemy.run/cloudflare": 2.0.0-beta.88
   "@alchemy.run/domain": 2.0.0-beta.88
   "@effect/platform-node": 4.2.0
+  # Not on npm yet: a snapshot build pinned to one commit of Effect-TS/ui.
+  "@effect/ui": https://pkg.pr.new/Effect-TS/ui/@effect/ui@1b89db4
   "@effect/tsgo": 0.73.7
   "@effect/vitest": 4.2.0
   "@enfect/oxlint": 0.10.0

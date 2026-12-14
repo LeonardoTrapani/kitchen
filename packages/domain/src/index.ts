@@ -10,8 +10,9 @@ import {
   isFood,
   unmatched,
   daily,
+  defaultRecipes,
   expired,
-  remaining,
+  leftovers,
   shortages,
   options,
   nutritionOf,
@@ -201,15 +202,6 @@ export const handlers = Layer.mergeAll(
           (l) => l.received <= q.day && (q.food === undefined || q.food === l.food),
         );
 
-        const leftovers = Arr.filter(
-          s.meals,
-          (m) =>
-            !m.external &&
-            m.day <= q.day &&
-            remaining(m) > 0 &&
-            (q.food === undefined || Arr.some(m.ingredients, (i) => i.food === q.food)),
-        );
-
         const inventory = {
           revision: s.revision,
           lots: Arr.map(lots, (l) => ({ ...l, expired: expired(l, q.day) })),
@@ -217,18 +209,7 @@ export const handlers = Layer.mergeAll(
             s.orders,
             (o) => q.food === undefined || Arr.some(o.items, (i) => i.food === q.food),
           ),
-          leftovers: Arr.map(leftovers, (m) => {
-            const row = {
-              dish: m.id,
-              prepared: m.day,
-              expiryUnknown: m.expires === undefined,
-              title: m.title,
-              remaining: remaining(m),
-              expired: expired(m, q.day),
-            };
-
-            return m.expires !== undefined ? { ...row, expires: m.expires } : row;
-          }),
+          leftovers: leftovers(s, q.day, q.food),
         };
 
         return q.includeHistory === true
@@ -295,13 +276,7 @@ export const handlers = Layer.mergeAll(
       return Effect.fn("ShoppingList")(function* (q) {
         const s = yield* read;
 
-        const defaults = Arr.map(
-          Arr.take(
-            [...s.recipes].sort((a, b) => b.rating - a.rating),
-            3,
-          ),
-          (r) => r.id,
-        );
+        const defaults = Arr.map(defaultRecipes(s), (r) => r.id);
 
         const requested = q.recipes ?? (q.needs === undefined ? defaults : []);
         const planned = Arr.flatMap(requested, (id) => Arr.filter(s.recipes, (r) => r.id === id));
@@ -380,3 +355,5 @@ export const chefTools = [...commands, ...queries] as const;
 export const coachTools = ["SetTargets", ...meals, ...queries] as const;
 
 export type Tool = (typeof chefTools)[number] | (typeof coachTools)[number];
+
+export { dashboard, readDashboard } from "./dashboard.ts";

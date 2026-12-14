@@ -6,10 +6,10 @@ import * as Arr from "effect/Array";
 import * as Result from "effect/Result";
 import * as DateTime from "effect/DateTime";
 
-const same = (a: K.Quantity, b: Pick<K.Quantity, "food" | "unit">) =>
+export const same = (a: K.Quantity, b: Pick<K.Quantity, "food" | "unit">) =>
   a.food === b.food && a.unit === b.unit;
 
-const sum = (rows: ReadonlyArray<K.Quantity>, item: K.Quantity) =>
+export const sum = (rows: ReadonlyArray<K.Quantity>, item: K.Quantity) =>
   Arr.reduce(rows, 0, (n, x) => (same(x, item) ? n + x.qty : n));
 
 export const expired = (lot: { readonly expires?: string }, day: string) =>
@@ -151,9 +151,9 @@ export const shortages = (
 
 export const remaining = (dish: K.Dish) => 100 - Arr.reduce(dish.logs, 0, (n, x) => n + x.percent);
 
-const zero = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
+export const zero = { kcal: 0, protein: 0, carbs: 0, fat: 0 };
 
-const add = (a: K.Macros, b: K.Macros) => ({
+export const add = (a: K.Macros, b: K.Macros) => ({
   kcal: a.kcal + b.kcal,
   protein: a.protein + b.protein,
   carbs: a.carbs + b.carbs,
@@ -170,7 +170,7 @@ const scale = (m: K.Nutrition, f: number) => ({
 
 const round = (n: number) => Math.round((n + Number.EPSILON * n) * 100) / 100;
 
-const rounded = (m: K.Macros) => ({
+export const rounded = (m: K.Macros) => ({
   kcal: round(m.kcal),
   protein: round(m.protein),
   carbs: round(m.carbs),
@@ -447,3 +447,34 @@ export const options = (
 
   return plan === undefined ? { choices, unmeasured } : { choices, unmeasured, plan };
 };
+
+// ShoppingList proposes the three highest-rated recipes when neither recipes nor needs are given.
+export const defaultRecipes = (s: K.State) =>
+  Arr.take(
+    [...s.recipes].sort((a, b) => b.rating - a.rating),
+    3,
+  );
+
+export const leftovers = (s: K.State, day: string, food?: string) =>
+  Arr.map(
+    Arr.filter(
+      s.meals,
+      (m) =>
+        !m.external &&
+        m.day <= day &&
+        remaining(m) > 0 &&
+        (food === undefined || Arr.some(m.ingredients, (i) => i.food === food)),
+    ),
+    (m): typeof K.Balance.Type => {
+      const row = {
+        dish: m.id,
+        prepared: m.day,
+        expiryUnknown: m.expires === undefined,
+        title: m.title,
+        remaining: remaining(m),
+        expired: expired(m, day),
+      };
+
+      return m.expires !== undefined ? { ...row, expires: m.expires } : row;
+    },
+  );

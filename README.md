@@ -27,6 +27,29 @@ Connect to the printed origin with Streamable HTTP, sessionless MCP `2026-07-28`
 
 The separate route registries share the same aggregate. A home meal consumes stock and records the first portion atomically. Queries read the current aggregate directly. A personal workload bounds the cost of reading the retained history. Reassess storage before supporting multiple households.
 
+## Food dashboard
+
+`GET /dashboard` serves one read-only HTML page for a person: nutrition across the top, then what to cook now beside the shopping list, then the inventory by fridge, pantry and freezer. The Worker renders it on the server with Effect UI. It ships no script, sets `Cache-Control: no-store` and a Content-Security-Policy that admits only its own stylesheet by hash, and performs no writes. The MCP routes and their tool lists are unchanged.
+
+The page is off by default. Give each stage a separate random `DASHBOARD_PASSWORD` in its private environment. Sign in as `kitchen` with HTTP Basic authentication over HTTPS. The password grants no MCP access. The Worker rejects passwords shorter than 32 characters or equal to a role token. An unset or empty password leaves the page disabled.
+
+For local development, run this once from the repository root after setting up the private `.env` file above.
+
+```sh
+umask 077
+if ! grep -q '^DASHBOARD_PASSWORD=' .env; then
+  printf 'DASHBOARD_PASSWORD=%s\n' "$(openssl rand -hex 32)" >> .env
+fi
+```
+
+Each request reads the aggregate once and applies the same domain rules as the queries, for the current Milan date.
+
+- **Today** is Diary: totals, the active plan and the signed balance, suppressed while any entry is unmeasured.
+- **This week** runs Monday to Sunday. Each day so far shows its totals against that day's dated target and is marked as complete, partial (unmeasured entries), nothing logged or without a target. The week total is compared with the sum of daily targets only when every day so far has a target.
+- **Cook now** ranks every saved recipe with GetCookingOptions, with no time or equipment limit. Ready recipes come first, then near misses ordered by fewest missing ingredients, keeping Kitchen's ranking on ties.
+- **Shopping list** is the default ShoppingList: one serving of each of the three highest-rated recipes, with carts and confirmed orders already deducted, plus open household lines and orders.
+- **Inventory** lists lots already received. A lot is expiring when its date is within two days. A food is **low** when its usable stock in one unit, meaning unexpired lots already received in any place, is above zero but below one serving of at least one saved recipe in the same unit. The page shows the largest such serving. Foods used by no recipe are never low.
+
 ## Hand off to agents
 
 All bots share the existing `executor` MCP connection with Full access. Link each app's own route token once on the shared Executor user. The [test setup](docs/test-stage.md) uses `kitchen-chef-test` and `kitchen-coach-test`. Every bot can see both linked apps. Each bot's profile directs it to the correct skill and app. Kitchen checks the route token and restricts that route's tools, without identifying which bot called it. Keep tokens out of bot profiles.

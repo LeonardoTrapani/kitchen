@@ -13,6 +13,8 @@
   "dependencies": {
     "@alchemy.run/cloudflare": "catalog:",
     "@alchemy.run/domain": "catalog:",
+    "@effect/ui": "catalog:",
+    "@kitchen/contracts": "workspace:*",
     "@kitchen/domain": "workspace:*",
     "alchemy": "catalog:",
     "effect": "catalog:"
